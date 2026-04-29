@@ -260,3 +260,9 @@ class Search::Presenters::Results::Guidesandmore < Search::Presenters::Results::
     end
   end
 end
+
+class Search::Presenters::Results::Everything
+  def self.for(uri)
+    new()
+  end
+end

@@ -168,11 +168,18 @@ class Search::Application < Sinatra::Base
       end
     else
       get "/#{datastore.slug}" do
-        headers "metrics.datastore" => datastore.slug, "metrics.route" => "static_page"
-        Yabeda.datastore_request_count.increment({datastore: datastore.slug}, by: 1)
-        @presenter = Search::Presenters.for_datastore(slug: datastore.slug, uri: full_uri, patron: @patron)
-        erb :"datastores/layout", layout: :layout do
-          erb :"datastores/#{datastore.slug}"
+        if params.any?
+          @presenter = Search::Presenters.for_datastore_results(slug: datastore.slug, uri: full_uri, patron: @patron)
+          erb :"datastores/results/layout", layout: :layout do
+            erb :"datastores/results/#{datastore.slug}"
+          end
+        else
+          headers "metrics.datastore" => datastore.slug, "metrics.route" => "static_page"
+          Yabeda.datastore_request_count.increment({datastore: datastore.slug}, by: 1)
+          @presenter = Search::Presenters.for_datastore(slug: datastore.slug, uri: full_uri, patron: @patron)
+          erb :"datastores/layout", layout: :layout do
+            erb :"datastores/#{datastore.slug}"
+          end
         end
       end
     end
