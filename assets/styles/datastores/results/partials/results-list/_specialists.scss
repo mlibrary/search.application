@@ -68,6 +68,7 @@ $class: '.specialists';
 
 #{$class}__list {
   padding: 0 1rem;
+  @include utilities.flex($align: start, $responsive: 'xl', $wrap: true);
   text-align: left;
   @container (min-width: 45rem) {
     display: grid;
@@ -85,7 +86,7 @@ $class: '.specialists';
 #{$class}__list > #{$class}__list--item {
   @include utilities.flex($align: start);
   flex: 1 1 0;
-  padding: 1rem 0;
+  padding: 1rem;
   width: 100%;
   & + #{$class}__list--item {
     border-top: 1px solid var(--search-color-grey-400);
