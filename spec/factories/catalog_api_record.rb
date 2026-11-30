@@ -72,8 +72,9 @@ module Factories
     end
 
     ["bookplate", "call_number", "gov_doc_number", "isbn", "issn", "language",
-      "lc_subjects", "oclc", "other_subjects", "new_title_issn",
-      "previous_title_issn", "remediated_lc_subjects", "report_number"].each do |method|
+      "lc_subjects", "medium_of_performance", "oclc", "other_subjects",
+      "new_title_issn", "previous_title_issn", "remediated_lc_subjects",
+      "report_number"].each do |method|
       define_method(method) { text_field }
     end
 

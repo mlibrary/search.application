@@ -283,9 +283,9 @@ RSpec.describe Search::Models::Record::Catalog::Bib do
     end
   end
 
-  [:bookplate, :gov_doc_number, :isbn, :issn, :language, :oclc, :other_subjects,
-    :new_title_issn, :previous_title_issn,
-    :report_number].each do |uid|
+  [:bookplate, :gov_doc_number, :isbn, :issn, :language,
+    :medium_of_performance, :oclc, :other_subjects, :new_title_issn,
+    :previous_title_issn, :report_number].each do |uid|
     context "##{uid}" do
       before(:each) do
         @data = create_catalog_api_record(uid)
