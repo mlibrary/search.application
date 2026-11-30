@@ -62,6 +62,7 @@ module Factories::CatalogRecord
       isbn: "plain_text_items",
       issn: "plain_text_items",
       language: "plain_text_items",
+      medium_of_performance: "plain_text_items",
       new_title_issn: "plain_text_items",
       previous_title_issn: "plain_text_items",
       oclc: "plain_text_items",
