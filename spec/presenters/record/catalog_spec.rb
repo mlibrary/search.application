@@ -67,6 +67,7 @@ describe Search::Presenters::Record::Catalog::Full do
     isbn: "ISBN",
     issn: "ISSN",
     language: "Language",
+    medium_of_performance: "Medium of Performance",
     new_title_issn: "New Title ISSN",
     previous_title_issn: "Previous Title ISSN",
     oclc: "OCLC Number",
