@@ -10,6 +10,9 @@
 // ## Table of Contents
 //   1. Variables
 //   2. Container
+//     2.1. List
+//   3. Active
+//   4. Clear All Link
 //
 // --------------------------------------------------
 
@@ -49,11 +52,12 @@ $class: '.filters__active';
 
 
 
-// *********************** //
-// *** 3. ACTIVE LINKS *** //
-// *********************** //
+// ***************** //
+// *** 3. ACTIVE *** //
+// ***************** //
 
-a#{$class}--link {
+a#{$class}--link,
+#{$class}--button {
   @media screen {
     @include utilities.flex();
     background-color: var(--color-green-100);
@@ -63,18 +67,18 @@ a#{$class}--link {
     justify-content: space-between;
     padding: 0.5rem;
     text-decoration: none;
-    &:after {
-      @include icons.icon($icon: 'close');
-    }
-    &:hover {
+    &:hover:not(:disabled):hover {
+      background-color: var(--color-green-100);
       border-color: var(--color-green-400);
       #{$class}--link-text {
         text-decoration: underline;
       }
     }
+    &:after {
+      @include icons.icon($icon: 'close');
+    }
   }
 }
-
 
 
 
