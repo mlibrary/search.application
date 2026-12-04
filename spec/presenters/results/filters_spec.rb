@@ -2,7 +2,7 @@ describe Search::Presenters::Results::Filter do
   context ".for" do
     it "returns and active filter when the params are in the uri" do
       params = {
-        uri: URI.parse("#{S.base_url}/catalog?filter.place_of_publication=United%20States%20--%20Maryland"),
+        uri: Addressable::URI.parse("#{S.base_url}/catalog?filter.place_of_publication=United%20States%20--%20Maryland"),
         uid: "place_of_publication",
         value: "United States -- Maryland",
         count: 151
@@ -11,7 +11,7 @@ describe Search::Presenters::Results::Filter do
     end
     it "returns an inactive filter when the params aren't in the uri" do
       params = {
-        uri: URI.parse("#{S.base_url}/catalog"),
+        uri: Addressable::URI.parse("#{S.base_url}/catalog"),
         uid: "place_of_publication",
         value: "United States -- Maryland",
         count: 151
@@ -24,7 +24,7 @@ describe Search::Presenters::Results::Filter::Inactive do
   let(:encoded_value) { "United%20States%20--%20Maryland" }
   before(:each) do
     @params = {
-      uri: URI.parse("#{S.base_url}/catalog"),
+      uri: Addressable::URI.parse("#{S.base_url}/catalog"),
       uid: "place_of_publication",
       value: "United States -- Maryland",
       count: 151
@@ -61,7 +61,7 @@ describe Search::Presenters::Results::Filter::Active do
   let(:catalog_url) { "#{S.base_url}/catalog" }
   before(:each) do
     @params = {
-      uri: URI.parse("#{catalog_url}?filter.place_of_publication=#{encoded_value}"),
+      uri: Addressable::URI.parse("#{catalog_url}?filter.place_of_publication=#{encoded_value}"),
       uid: "place_of_publication",
       value: "United States -- Maryland",
       count: 151

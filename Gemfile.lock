@@ -10,6 +10,16 @@ GIT
       httpx
       rexml
 
+GIT
+  remote: https://github.com/mlibrary/mlibrary_search_parser
+  revision: e9ad42285b9dd715e29f13f21f22e7fef6284a3c
+  branch: main
+  specs:
+    mlibrary_search_parser (0.1.0)
+      dotenv
+      erb
+      parslet
+
 GEM
   remote: https://rubygems.org/
   specs:
@@ -40,6 +50,7 @@ GEM
     bigdecimal (4.1.3)
     bindata (3.0.1)
     canister (0.9.2)
+    coderay (1.1.3)
     concurrent-ruby (1.3.8)
     connection_pool (3.0.2)
     crack (1.0.1)
@@ -50,6 +61,7 @@ GEM
       irb (~> 1.10)
       reline (>= 0.3.8)
     diff-lcs (1.6.2)
+    dotenv (3.2.0)
     drb (2.2.3)
     dry-initializer (3.2.0)
     erb (6.0.7)
@@ -121,10 +133,10 @@ GEM
       net-imap
       net-pop
       net-smtp
+    method_source (1.1.0)
     mini_magick (5.4.0)
       logger
     mini_mime (1.1.5)
-    mini_portile2 (2.8.9)
     minitest (6.1.0)
       drb (~> 2.0)
       prism (>= 1.5, < 3)
@@ -143,9 +155,6 @@ GEM
     net-smtp (0.5.2)
       net-protocol
     nio4r (2.7.5)
-    nokogiri (1.19.7)
-      mini_portile2 (~> 2.8.2)
-      racc (~> 1.4)
     nokogiri (1.19.7-aarch64-linux-gnu)
       racc (~> 1.4)
     nokogiri (1.19.7-aarch64-linux-musl)
@@ -377,12 +386,17 @@ GEM
     parser (3.3.12.0)
       ast (~> 2.4.1)
       racc
+    parslet (2.0.0)
     pp (0.6.4)
       prettyprint
     prettyprint (0.2.0)
     prism (1.9.0)
     prometheus-client (4.2.5)
       base64
+    pry (0.16.1)
+      coderay (~> 1.1)
+      method_source (~> 1.0)
+      reline (>= 0.6.0)
     public_suffix (7.1.0)
     puma (8.1.3)
       nio4r (~> 2.0)
@@ -568,6 +582,7 @@ DEPENDENCIES
   httpx
   mail
   mini_magick
+  mlibrary_search_parser!
   omniauth
   omniauth_openid_connect
   opentelemetry-exporter-otlp
@@ -575,6 +590,7 @@ DEPENDENCIES
   opentelemetry-sdk
   ostruct
   prometheus-client
+  pry
   puma
   rack-test
   rackup

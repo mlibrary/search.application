@@ -54,6 +54,10 @@ module Search
         end
       end
 
+      def parser
+        @parser ||= MLibrarySearchParser::QueryParser.new(@datastore.search_options)
+      end
+
       def flat_list
         # filtered options
         @datastore.search_options.map do |id|
@@ -120,31 +124,53 @@ module Search
         (value == selected_option_value) ? "selected" : ""
       end
 
-      def selected_option_value
-        my_option = default_option
-
-        query_string = params["query"]
-
-        return my_option.value if ["AND", "OR", "NOT"].any? { |x| query_string&.match?(x) }
-
-        option_value_from_query = query_string&.split(":(")&.first
-
-        if option_value_from_query
-          found_option = flat_list.find { |option| option.value == option_value_from_query }
-          my_option = found_option if found_option
+      def query_value
+        if selected_option_value == default_option.value
+          transformed.clean_string.sub(/^\(/, "").sub(/\)$/, "")
+        else
+          transformed.tokens_string
         end
-        my_option.value
+      end
+
+      def selected_option_value
+        @selected_option_value ||= begin
+          result = default_option.value
+
+          return result if raw_query == ""
+
+          # if any of the parts of the query are boolean return the default
+          if transformed.descendants.any? do |node|
+            [:and, :or, :not].any? do |x|
+              node.node_type == x
+            end
+          end
+            return result
+          end
+
+          # if there's only one field option, return that one
+          first_node = transformed.children.first
+          if first_node.node_type == :fielded
+            found_option = flat_list.find { |option| option.value == first_node.field }
+            result = found_option.value if found_option
+          end
+
+          result
+        end
       end
 
       def search_only?
         @uri.path.split("/").last == "advanced"
       end
 
-      def params
-        if !@uri.query.nil?
-          URI.decode_www_form(@uri.query)&.to_h || {}
-        else
-          {}
+      def raw_query
+        @uri.query_values&.dig("query") || ""
+      end
+
+      def transformed
+        @transformed ||= begin
+          parsed = base_search_options.parser.parse(raw_query)
+          transformer = MLibrarySearchParser::QueryTransformer.new
+          transformer.apply(parsed)
         end
       end
     end

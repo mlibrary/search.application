@@ -1,6 +1,6 @@
 RSpec.describe Search::Presenters::SearchOptions do
   before(:each) do
-    @uri = URI.parse("/everything")
+    @uri = Addressable::URI.parse("/everything")
     @datastore_slug = "everything"
   end
   subject do
@@ -11,28 +11,43 @@ RSpec.describe Search::Presenters::SearchOptions do
     it "chooses the value of the default option_value if nothing is specified" do
       expect(subject.selected_option_value).to eq("keyword")
     end
-    it "chooses the appropriate option value based on the query parameters" do
-      @uri = URI.parse("/catalog?query=lc_subject_starts_with%3A(whatever)")
+    it "chooses the appropriate option value based on the query parameters when value is in parentheses" do
+      @uri = Addressable::URI.parse("/catalog?query=lc_subject_starts_with%3A(whatever)")
+      @datastore_slug = "catalog"
+      expect(subject.selected_option_value).to eq("lc_subject_starts_with")
+    end
+    it "chooses the appropriate option value based on the query parameters when value is in quotes" do
+      @uri = Addressable::URI.parse("/catalog?query=lc_subject_starts_with%3A\"whatever\"")
       @datastore_slug = "catalog"
       expect(subject.selected_option_value).to eq("lc_subject_starts_with")
     end
     it "choose the default option_value if the datastore does not have a matching option" do
-      @uri = URI.parse("/something_else?query=lc_subject_starts_with%3A(whatever)")
+      @uri = Addressable::URI.parse("/something_else?query=lc_subject_starts_with%3A(whatever)")
       expect(subject.selected_option_value).to eq("keyword")
     end
     context "choose the default for a boolean" do
       it "AND" do
-        @uri = URI.parse("/catalog?query=title%3A(test)+AND+author%3A(test)")
+        @uri = Addressable::URI.parse("/catalog?query=title%3A(test)+AND+author%3A(test)")
         expect(subject.selected_option_value).to eq("keyword")
       end
       it "OR" do
-        @uri = URI.parse("/catalog?query=title%3A(test)+OR+author%3A(test)")
+        @uri = Addressable::URI.parse("/catalog?query=title%3A(test)+OR+author%3A(test)")
         expect(subject.selected_option_value).to eq("keyword")
       end
       it "NOT" do
-        @uri = URI.parse("/catalog?query=title%3A(test)+NOT+author%3A(test)")
+        @uri = Addressable::URI.parse("/catalog?query=title%3A(test)+NOT+author%3A(test)")
         expect(subject.selected_option_value).to eq("keyword")
       end
+    end
+  end
+  context "query_value" do
+    it "has everything everything in the default if it's complicated" do
+      @uri = Addressable::URI.parse("/catalog?query=title%3A(test)+AND+author%3A(test)")
+      expect(subject.query_value).to eq("title:test AND author:test")
+    end
+    it "does not have the field when it is a single fielded search" do
+      @uri = Addressable::URI.parse("/something_else?query=title%3A(whatever or else)")
+      expect(subject.query_value).to eq("whatever or else")
     end
   end
   context "search_only?" do
@@ -40,7 +55,7 @@ RSpec.describe Search::Presenters::SearchOptions do
       expect(subject.search_only?).to eq(false)
     end
     it "is true when that path has a subdirectory of advanced search" do
-      @uri = URI.parse("/catalog/advanced")
+      @uri = Addressable::URI.parse("/catalog/advanced")
       expect(subject.search_only?).to eq(true)
     end
   end
@@ -50,7 +65,7 @@ RSpec.describe Search::Presenters::SearchOptions do
       expect(subject.options.count).to eq(2)
     end
     it "returns a flat list of options when search only" do
-      @uri = URI.parse("/catalog/advanced")
+      @uri = Addressable::URI.parse("/catalog/advanced")
       @datastore_slug = "catalog"
       expect(subject.options.first.group).to eq("search")
     end
@@ -61,7 +76,7 @@ RSpec.describe Search::Presenters::SearchOptions do
       expect(subject.show_optgroups?).to eq(true)
     end
     it "is false when there is only one opt group" do
-      @uri = URI.parse("/catalog/advanced")
+      @uri = Addressable::URI.parse("/catalog/advanced")
       @datastore_slug = "catalog"
       expect(subject.show_optgroups?).to eq(false)
     end
