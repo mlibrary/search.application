@@ -179,7 +179,7 @@ RSpec.describe "requests" do
         search_option = "title"
         post "/search", @params.merge(search_option: search_option, search_datastore: "catalog", search_text: "something")
         location = last_response.location
-        uri = URI.parse(location)
+        uri = Addressable::URI.parse(location)
         query_params = URI.decode_www_form(uri.query).to_h
         expect(query_params["query"]).to start_with("#{search_option}:(")
         expect(query_params["query"]).to end_with(")")

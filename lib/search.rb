@@ -9,6 +9,7 @@ require "ipaddr"
 require "addressable"
 require "addressable_extension"
 require "concurrent"
+require "mlibrary_search_parser"
 
 module Search
 end
