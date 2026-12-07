@@ -1,0 +1,49 @@
+@use '../../../media';
+
+// --------------------------------------------------
+//
+// # Active Filters List
+//   Styles to apply directly to `views/advanced/partials/active-filters/_list.erb`.
+//
+// ## Table of Contents
+//   1. Variables
+//   2. List
+//     2.1. Button
+//
+// --------------------------------------------------
+
+// ******************** //
+// *** 1. VARIABLES *** //
+// ******************** //
+
+$class: ".advanced-search__active-filters--list";
+
+
+
+
+
+// *************** //
+// *** 2. LIST *** //
+// *************** //
+
+#{$class} {
+  display: grid;
+  gap: 1rem 0.5rem;
+  grid-template-columns: 1fr;
+  @include media.breakpoint('xs') {
+    grid-template-columns: 1fr 1fr;
+  }
+  @include media.breakpoint('md') {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+
+
+// *             * //
+// * 2.1. BUTTON * //
+// *             * //
+
+#{$class} .filters__active--button {
+  width: 100%;
+}

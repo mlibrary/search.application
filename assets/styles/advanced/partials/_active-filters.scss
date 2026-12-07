@@ -1,6 +1,8 @@
 @use '../../utilities';
 @use '../../media';
 @use '../../datastores/results/partials/filters/active';
+@use 'active-filters/header';
+@use 'active-filters/list';
 
 // --------------------------------------------------
 //
@@ -20,50 +22,3 @@
 // ******************** //
 
 $class: ".advanced-search__active-filters";
-
-
-
-
-
-// ***************** //
-// *** 2. HEADER *** //
-// ***************** //
-
-#{$class}--header {
-  @include utilities.flex($align: baseline, $wrap: true);
-  gap: 0.5rem;
-}
-
-
-
-
-
-// *************** //
-// *** 3. LIST *** //
-// *************** //
-
-#{$class}--list {
-  display: grid;
-  gap: 1rem 0.5rem;
-  grid-template-columns: 1fr;
-  @include media.breakpoint('xs') {
-    grid-template-columns: 1fr 1fr;
-  }
-  @include media.breakpoint('md') {
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-}
-
-
-
-// *             * //
-// * 3.1. BUTTON * //
-// *             * //
-
-#{$class}--list {
-  .filters__active--button {
-    width: 100%;
-  }
-}
-
-

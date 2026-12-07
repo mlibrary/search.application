@@ -1,5 +1,5 @@
 import { getActiveFilters, toggleActiveFilters } from '../_active-filters.js';
-import { updateActiveFiltersCount } from './_header.js';
+import { updateActiveFiltersCount } from './header/_count.js';
 
 const getActiveFiltersList = ({ activeFilters = getActiveFilters() } = {}) => {
   return activeFilters.querySelector('.advanced-search__active-filters--list');
