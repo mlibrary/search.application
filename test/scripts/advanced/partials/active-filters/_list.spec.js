@@ -1,13 +1,12 @@
 import {
   createActiveFilter,
-  getActiveFilterListItemButton,
   getActiveFiltersList,
   getActiveFiltersListItems,
-  handleRemoveActiveFilter,
   initializeActiveFiltersList,
   removeActiveFilter,
   removeActiveFilterListItem
 } from '../../../../../assets/scripts/advanced/partials/active-filters/_list.js';
+import { createActiveFilterButton } from '../../../../../assets/scripts/advanced/partials/active-filters/list/_button.js';
 import { expect } from 'chai';
 import { getActiveFilters } from '../../../../../assets/scripts/advanced/partials/_active-filters.js';
 import sinon from 'sinon';
@@ -18,21 +17,9 @@ describe('active filters list', function () {
     document.body.innerHTML = `
       <div class="advanced-search__active-filters">
         <ul class="advanced-search__active-filters--list">
-          <li class="advanced-search__active-filters--list-item">
-            <button type="button" class="filters__active--button">
-              <span class="filters__active--link-text">Active Filter</span>
-            </button>
-          </li>
-          <li class="advanced-search__active-filters--list-item">
-            <button type="button" class="filters__active--button">
-              <span class="filters__active--link-text">Active Filter</span>
-            </button>
-          </li>
-          <li class="advanced-search__active-filters--list-item">
-            <button type="button" class="filters__active--button">
-              <span class="filters__active--link-text">Active Filter</span>
-            </button>
-          </li>
+          <li class="advanced-search__active-filters--list-item"></li>
+          <li class="advanced-search__active-filters--list-item"></li>
+          <li class="advanced-search__active-filters--list-item"></li>
         </ul>
       </div>
     `;
@@ -74,35 +61,22 @@ describe('active filters list', function () {
     });
   });
 
-  describe('getActiveFilterListItemButton()', function () {
-    let args = null;
-
-    beforeEach(function () {
-      args = {
-        activeFilterListItem: getActiveFiltersListItems()[0]
-      };
-    });
-
-    afterEach(function () {
-      args = null;
-    });
-
-    it('should return the active filter list item button', function () {
-      expect(getActiveFilterListItemButton(args), 'should return the active filter list item button').to.deep.equal(args.activeFilterListItem.querySelector('button'));
-    });
-  });
-
   describe('createActiveFilter()', function () {
     let updateActiveFiltersCountSpy = null;
+    let createActiveFilterButtonStub = null;
     let args = null;
     let originalCount = null;
     let newListItem = null;
 
     beforeEach(function () {
       updateActiveFiltersCountSpy = sinon.spy();
+      createActiveFilterButtonStub = sinon.stub().callsFake(({ label }) => {
+        return createActiveFilterButton({ label });
+      });
       args = {
         activeFiltersList: getActiveFiltersList(),
         activeFiltersListItems: getActiveFiltersListItems(),
+        createActiveFilterButtonElement: createActiveFilterButtonStub,
         label: 'Active Filter',
         updateCount: updateActiveFiltersCountSpy
       };
@@ -119,6 +93,7 @@ describe('active filters list', function () {
 
     afterEach(function () {
       updateActiveFiltersCountSpy = null;
+      createActiveFilterButtonStub = null;
       originalCount = null;
       newListItem = null;
       args = null;
@@ -132,24 +107,12 @@ describe('active filters list', function () {
       expect(newListItem().classList.contains('advanced-search__active-filters--list-item'), 'should add the active filters list item class').to.be.true;
     });
 
+    it('should call `createActiveFilterButton` with the correct arguments', function () {
+      expect(createActiveFilterButtonStub.calledOnceWith({ label: args.label }), 'should call `createActiveFilterButton` with the correct arguments').to.be.true;
+    });
+
     it('should create a button element inside the list item', function () {
       expect(newListItem().querySelector('button'), 'should create a button element inside the list item').to.exist;
-    });
-
-    it('should add a class to the button', function () {
-      expect(newListItem().querySelector('button').classList.contains('filters__active--button'), 'should add a class to the button').to.be.true;
-    });
-
-    it('should create a span element inside the button', function () {
-      expect(newListItem().querySelector('button span'), 'should create a span element inside the button').to.exist;
-    });
-
-    it('should add a class to the span', function () {
-      expect(newListItem().querySelector('button span').classList.contains('filters__active--link-text'), 'should add a class to the span').to.be.true;
-    });
-
-    it('should set the span text content to the label', function () {
-      expect(newListItem().querySelector('button span').textContent, 'should set the span text content to the label').to.equal(args.label);
     });
 
     it('should call `updateActiveFiltersCount` with the correct arguments', function () {
@@ -178,69 +141,6 @@ describe('active filters list', function () {
 
     it('should remove the active filter list item from the DOM', function () {
       expect(args.activeFilterListItem.isConnected, 'should remove the active filter list item from the DOM').to.be.false;
-    });
-  });
-
-  describe('handleRemoveActiveFilter()', function () {
-    let removeActiveFilterListItemSpy = null;
-    let updateActiveFiltersCountSpy = null;
-    let toggleActiveFiltersSpy = null;
-    let args = null;
-
-    beforeEach(function () {
-      removeActiveFilterListItemSpy = sinon.spy();
-      updateActiveFiltersCountSpy = sinon.spy();
-      toggleActiveFiltersSpy = sinon.spy();
-      const [activeFilterListItem] = getActiveFiltersListItems();
-      args = {
-        activeFilterListItem,
-        button: getActiveFilterListItemButton({ activeFilterListItem }),
-        removeActiveFilterListItemElement: removeActiveFilterListItemSpy,
-        toggleActiveFiltersSection: toggleActiveFiltersSpy,
-        updateCount: updateActiveFiltersCountSpy
-      };
-
-      // Call the function
-      handleRemoveActiveFilter(args);
-    });
-
-    afterEach(function () {
-      removeActiveFilterListItemSpy = null;
-      updateActiveFiltersCountSpy = null;
-      toggleActiveFiltersSpy = null;
-      args = null;
-    });
-
-    describe('when the button is not clicked', function () {
-      it('should not have called `removeActiveFilterListItem`', function () {
-        expect(removeActiveFilterListItemSpy.called, 'should not have called `removeActiveFilterListItem`').to.be.false;
-      });
-
-      it('should not have called `updateActiveFiltersCount`', function () {
-        expect(updateActiveFiltersCountSpy.called, 'should not have called `updateActiveFiltersCount`').to.be.false;
-      });
-
-      it('should not have called `toggleActiveFilters`', function () {
-        expect(toggleActiveFiltersSpy.called, 'should not have called `toggleActiveFilters`').to.be.false;
-      });
-    });
-
-    describe('when the button is clicked', function () {
-      beforeEach(function () {
-        args.button.click();
-      });
-
-      it('should have called `removeActiveFilterListItem` with the correct arguments', function () {
-        expect(removeActiveFilterListItemSpy.calledOnceWithExactly({ activeFilterListItem: args.activeFilterListItem }), 'should have called `removeActiveFilterListItem` with the correct arguments').to.be.true;
-      });
-
-      it('should have called `updateActiveFiltersCount` with the correct arguments', function () {
-        expect(updateActiveFiltersCountSpy.calledOnceWithExactly({ count: getActiveFiltersListItems().length }), 'should have called `updateActiveFiltersCount` with the correct arguments').to.be.true;
-      });
-
-      it('should have called `toggleActiveFilters` with the correct arguments', function () {
-        expect(toggleActiveFiltersSpy.calledOnceWithExactly({ hide: getActiveFiltersListItems().length === 0 }), 'should have called `toggleActiveFilters` with the correct arguments').to.be.true;
-      });
     });
   });
 
