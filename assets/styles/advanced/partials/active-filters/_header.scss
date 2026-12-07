@@ -1,0 +1,31 @@
+@use '../../../utilities';
+
+// --------------------------------------------------
+//
+// # Active Filters Header
+//   Styles to apply directly to `views/advanced/partials/active-filters/_header.erb`.
+//
+// ## Table of Contents
+//   1. Variables
+//   2. Header
+//
+// --------------------------------------------------
+
+// ******************** //
+// *** 1. VARIABLES *** //
+// ******************** //
+
+$class: ".advanced-search__active-filters--header";
+
+
+
+
+
+// ***************** //
+// *** 2. HEADER *** //
+// ***************** //
+
+#{ $class } {
+  @include utilities.flex($align: baseline, $wrap: true);
+  gap: 0.5rem;
+}

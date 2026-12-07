@@ -1,0 +1,24 @@
+@use '../../utilities';
+@use '../../media';
+@use '../../datastores/results/partials/filters/active';
+@use 'active-filters/header';
+@use 'active-filters/list';
+
+// --------------------------------------------------
+//
+// # Active Filters
+//   Styles to apply directly to `views/advanced/partials/_active-filters.erb`.
+//
+// ## Table of Contents
+//   1. Variables
+//   2. Header
+//   3. List
+//     3.1. Button
+//
+// --------------------------------------------------
+
+// ******************** //
+// *** 1. VARIABLES *** //
+// ******************** //
+
+$class: ".advanced-search__active-filters";

@@ -1,0 +1,28 @@
+// --------------------------------------------------
+//
+// # Active Filters List
+//   Styles to apply directly to `views/advanced/partials/active-filters/list/_button.erb`.
+//
+// ## Table of Contents
+//   1. Variables
+//   2. Button
+//
+// --------------------------------------------------
+
+// ******************** //
+// *** 1. VARIABLES *** //
+// ******************** //
+
+$class: ".advanced-search__active-filters--list .filters__active--button";
+
+
+
+
+
+// ***************** //
+// *** 2. BUTTON *** //
+// ***************** //
+
+#{$class} {
+  width: 100%;
+}
