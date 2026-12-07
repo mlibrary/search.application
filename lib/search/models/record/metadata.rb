@@ -64,7 +64,7 @@ module Search::Models::Record::Metadata
   module SearchUrl
     def url
       query_string = @data["search"].map do |x|
-        "#{x["field"]}:\"#{x["value"]}\""
+        "#{x["field"]}:\"#{x["value"].delete('"')}\""
       end.join(" AND ")
       "#{S.base_url}/#{@datstore}?" + {query: query_string}.to_query
     end
