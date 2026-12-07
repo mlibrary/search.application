@@ -3,13 +3,6 @@ RSpec.describe Search::Models::Record::Catalog::Bib do
     @data = nil
   end
 
-  def author_browse_item_expectations(subject)
-    expect(subject.text).to eq("text_string")
-    expect(subject.url).to eq("#{S.base_url}/catalog?query=author:(\"search_string\")")
-    expect(subject.browse_url).to eq("#{S.base_url}/catalog/browse/author?query=browse_string")
-    expect(subject.kind).to eq("author")
-  end
-
   subject do
     described_class.new(@data)
   end
