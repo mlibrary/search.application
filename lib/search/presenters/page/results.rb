@@ -28,6 +28,10 @@ class Search::Presenters::Page
       super.push("datastores/results/styles.css")
     end
 
+    def query_string
+      @query_string ||= @datastore.clean_query_string(@uri.query_values["query"] || "")
+    end
+
     def page_title
       @datastore.title
     end

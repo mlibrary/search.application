@@ -54,10 +54,6 @@ module Search
         end
       end
 
-      def parser
-        @parser ||= MLibrarySearchParser::QueryParser.new(@datastore.search_options)
-      end
-
       def flat_list
         # filtered options
         @datastore.search_options.map do |id|
@@ -95,6 +91,7 @@ module Search
         @uri = uri
         @datastore_slug = datastore_slug
         @base_search_options = ALL_BASE_SEARCH_OPTIONS.find { |x| x.datastore == @datastore_slug }
+        @datastore = Search::Datastores.find(@datastore_slug)
       end
 
       def options
@@ -126,7 +123,7 @@ module Search
 
       def query_value
         if selected_option_value == default_option.value
-          transformed.clean_string.sub(/^\(/, "").sub(/\)$/, "")
+          transformed.clean_string
         else
           transformed.tokens_string
         end
@@ -167,11 +164,7 @@ module Search
       end
 
       def transformed
-        @transformed ||= begin
-          parsed = base_search_options.parser.parse(raw_query)
-          transformer = MLibrarySearchParser::QueryTransformer.new
-          transformer.apply(parsed)
-        end
+        @transformed ||= @datastore.transform_query(raw_query)
       end
     end
   end
