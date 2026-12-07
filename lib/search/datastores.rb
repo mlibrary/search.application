@@ -1,5 +1,6 @@
 module Search
   class Datastore
+    TRANSFORMER = MLibrarySearchParser::QueryTransformer.new
     def initialize(datastore)
       @datastore = datastore
     end
@@ -22,6 +23,14 @@ module Search
       (slug == presenter_slug) ? "page" : "false"
     end
 
+    def transform_query(query_string)
+      TRANSFORMER.apply(parser.parse(query_string))
+    end
+
+    def clean_query_string(query_string)
+      transform_query(query_string).clean_string
+    end
+
     def to_s
       slug.to_s
     end
@@ -30,6 +39,10 @@ module Search
 
     def fetch_string(key)
       @datastore[key].tr("\n", " ").strip
+    end
+
+    def parser
+      @parser ||= MLibrarySearchParser::QueryParser.new(search_options)
     end
   end
 
