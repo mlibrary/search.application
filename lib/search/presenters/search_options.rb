@@ -84,6 +84,8 @@ module Search
         BaseSearchOptions.new(datastore.slug)
       end
 
+      PARSER_ERRORS = Search::YamlErb.load_file(File.join(S.config_path, "parser_errors.yaml.erb"))
+
       include Enumerable
       extend Forwardable
 
@@ -127,7 +129,7 @@ module Search
 
       def errors
         transformed.errors.map do |error|
-          error.class
+          parser_error_text(error)
         end
       end
 
@@ -179,6 +181,13 @@ module Search
 
       def transformed
         @transformed ||= @datastore.transform_query(raw_query)
+      end
+
+      private
+
+      def parser_error_text(error)
+        error_name = error.class.to_s.split("::").last&.underscore
+        PARSER_ERRORS.dig(error_name, "message")
       end
     end
   end
