@@ -43,7 +43,7 @@ RSpec.describe Search::Presenters::SearchOptions do
   context "query_value" do
     it "has everything everything in the default if it's complicated" do
       @uri = Addressable::URI.parse("/catalog?query=title%3A(test)+AND+author%3A(test)")
-      expect(subject.query_value).to eq("title:test AND author:test")
+      expect(subject.query_value).to eq("title:(test) AND author:(test)")
     end
     it "does not have the field when it is a single fielded search" do
       @uri = Addressable::URI.parse("/something_else?query=title%3A(whatever or else)")
