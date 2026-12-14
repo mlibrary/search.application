@@ -3,13 +3,6 @@ RSpec.describe Search::Models::Record::Catalog::Bib do
     @data = nil
   end
 
-  def author_browse_item_expectations(subject)
-    expect(subject.text).to eq("text_string")
-    expect(subject.url).to eq("#{S.base_url}/catalog?query=author:(\"search_string\")")
-    expect(subject.browse_url).to eq("#{S.base_url}/catalog/browse/author?query=browse_string")
-    expect(subject.kind).to eq("author")
-  end
-
   subject do
     described_class.new(@data)
   end
@@ -170,7 +163,6 @@ RSpec.describe Search::Models::Record::Catalog::Bib do
         expect(my_subject.original.browse_url)
           .to eq(expected_original_browse_url)
         expect(my_subject.original.kind).to eq("author")
-        # debugger
         expect(my_subject.to_h).to eq({
           original: {
             text: expected[:original][:text],

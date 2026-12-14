@@ -266,6 +266,7 @@ class Search::Application < Sinatra::Base
 
     option = params[:search_option]
     # The query gets wrapped if the selected search option is not `keyword`
+    # this is where we'd change how boolean operators work.
     query = "#{option}:(#{query})" if option != "keyword"
 
     result_params = Addressable::URI.parse("?#{params[:search_filters]}").query_values(Array)

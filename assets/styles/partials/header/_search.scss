@@ -14,8 +14,9 @@
 //   3. Inputs
 //     3.1 Select
 //     3.2 Input
-//     3.3 Button
-//     3.4 Advanced
+//     3.3 Errors
+//     3.4 Button
+//     3.5 Advanced
 //   4. Tip
 //
 // --------------------------------------------------
@@ -54,17 +55,21 @@ $class: 'search-form';
   grid-template-areas:
     "dropdown dropdown"
     "input button"
+    "errors errors"
     "advanced advanced";
   grid-template-columns: 1fr auto;
   @include media.breakpoint('xs') {
     gap: 0.75rem 0;
     grid-template-areas:
       "dropdown input button"
+      ". errors ."
       "advanced advanced advanced";
     grid-template-columns: 250px 1fr auto;
   }
   @include media.breakpoint('md') {
-    grid-template-areas: "dropdown input button advanced";
+    grid-template-areas:
+      "dropdown input button advanced"
+      ". errors . .";
     grid-template-columns: 300px 1fr auto auto;
   }
 }
@@ -98,12 +103,32 @@ $class: 'search-form';
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
   }
+  &[aria-invalid="true"] {
+    border-color: var(--search-color-red-300);
+  }
 }
 
 
 
 // *            * //
-// * 3.3 BUTTON * //
+// * 3.3 ERRORS * //
+// *            * //
+
+.#{$class}__inputs--errors {
+  color: var(--search-color-red-300);
+  grid-area: errors;
+  small {
+    display: block;
+    & + small {
+      margin-top: 0.25rem;
+    }
+  }
+}
+
+
+
+// *            * //
+// * 3.4 BUTTON * //
 // *            * //
 
 .#{$class}__inputs button {
@@ -117,7 +142,7 @@ $class: 'search-form';
 
 
 // *              * //
-// * 3.4 ADVANCED * //
+// * 3.5 ADVANCED * //
 // *              * //
 
 .#{$class}__inputs a {
@@ -145,7 +170,7 @@ $class: 'search-form';
       flex: none;
     }
   }
-  .search-form__tip--content {
+  .#{$class}__tip--content {
     flex-grow: 1;
   }
 }

@@ -1,0 +1,27 @@
+uneven_parens_error:
+  message: |
+    <span class="strong">Unpaired parentheses detected.</span> If you meant to group
+    certain terms together, make sure the intended terms are enclosed with a
+    pair of opening and closing parentheses.
+uneven_quotes_error:
+  message: |
+    <span class="strong">An unpaired quotation mark was detected.</span> If you meant to
+    search for a phrase, make sure it is enclosed with a pair of opening and
+    closing quotation marks.
+nested_fields_error: 
+  message: |
+    <span class="strong">One or more parentheses removed.</span> When including
+    <span class="strong">author:</span>, <span class="strong">title:</span>, or other fields in a
+    search, an error can occur if fields are grouped together with parentheses
+    incorrectly. See <%= link_to( 
+      url: "https://guides.lib.umich.edu/c.php?g=914690&amp;p=6590011",
+      body: "Tips for Using Library Search", 
+      open_in_new: true) %> for help or revise your search to run again.
+unparseable_error: |
+  message: | 
+    <span class="strong">Not able to run requested search due to conflicting
+    parameters.</span> Edit your search terms above to revise and rerun this
+    search. See <%= link_to( 
+      url: "https://guides.lib.umich.edu/c.php?g=914690&amp;p=6590011",
+      body: "Tips for Using Library Search", 
+      open_in_new: true) %> for search help.
