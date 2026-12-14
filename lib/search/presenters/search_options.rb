@@ -128,7 +128,7 @@ module Search
       def errors
         transformed.errors.map do |error|
           error.class
-        end.join(" ")
+        end
       end
 
       def errors?

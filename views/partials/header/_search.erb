@@ -21,7 +21,28 @@
         <% end %>
       <% end %>
     </select>
-    <input type="search" aria-label="Search for" class="search-form__inputs--text" name="search_text" autocomplete="on" name="query" value="<%= ERB::Util.html_escape(search_options.query_value) %>">
+    <input
+      type="search"
+      aria-label="Search for"
+      <% if search_options.errors? %>
+        aria-invalid="true"
+        aria-describedby="search-form__inputs--errors"
+      <% end %>
+      class="search-form__inputs--text"
+      name="search_text"
+      autocomplete="on"
+      name="query"
+      value="<%= ERB::Util.html_escape(search_options.query_value) %>"
+    >
+    <% if search_options.errors? %>
+      <div class="search-form__inputs--errors" id="search-form__inputs--errors">
+        <% search_options.errors.each do |error| %>
+          <small class="search-form__inputs--errors-message" role="alert">
+            <%= error %>
+          </small>
+        <% end %>
+      </div>
+    <% end %>
     <input type="hidden" name="search_datastore" value="<%= @presenter.current_datastore %>" />
     <input type="hidden" name="search_filters" value="<%= @presenter.filter_params %>" />
     <button type="submit" class="search-form__inputs--submit button__primary">
@@ -38,6 +59,3 @@
     </p>
   <% end %>
 </form>
-<% if search_options.errors? %>
-  <p> <%= search_options.errors %> </p>
-<% end %>
