@@ -121,9 +121,19 @@ module Search
         (value == selected_option_value) ? "selected" : ""
       end
 
+      def errors
+        transformed.errors.map do |error|
+          error.class
+        end.join(" ")
+      end
+
+      def errors?
+        transformed.errors?
+      end
+
       def query_value
         if selected_option_value == default_option.value
-          transformed.clean_string
+          transformed.original_input
         else
           transformed.tokens_string
         end

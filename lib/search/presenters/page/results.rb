@@ -29,7 +29,7 @@ class Search::Presenters::Page
     end
 
     def query_string
-      @query_string ||= @datastore.clean_query_string(@uri.query_values["query"] || "")
+      @query_string ||= @datastore.checked_query_string(@uri.query_values["query"] || "")
     end
 
     def page_title
