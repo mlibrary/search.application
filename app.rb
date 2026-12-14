@@ -165,9 +165,6 @@ class Search::Application < Sinatra::Base
             erb :"datastores/#{datastore.slug}"
           end
         end
-      rescue => e
-        S.logger.error(e)
-        debugger
       end
     else
       get "/#{datastore.slug}" do

@@ -163,7 +163,6 @@ RSpec.describe Search::Models::Record::Catalog::Bib do
         expect(my_subject.original.browse_url)
           .to eq(expected_original_browse_url)
         expect(my_subject.original.kind).to eq("author")
-        # debugger
         expect(my_subject.to_h).to eq({
           original: {
             text: expected[:original][:text],
