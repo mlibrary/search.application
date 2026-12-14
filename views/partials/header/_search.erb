@@ -38,3 +38,6 @@
     </p>
   <% end %>
 </form>
+<% if search_options.errors? %>
+  <p> <%= search_options.errors %> </p>
+<% end %>

@@ -24,11 +24,12 @@ module Search
     end
 
     def transform_query(query_string)
-      TRANSFORMER.apply(parser.parse(query_string))
+      builder.build(query_string)
     end
 
-    def clean_query_string(query_string)
-      transform_query(query_string).clean_string
+    def checked_query_string(query_string)
+      result = transform_query(query_string)
+      result.original_input
     end
 
     def to_s
@@ -43,6 +44,14 @@ module Search
 
     def parser
       @parser ||= MLibrarySearchParser::QueryParser.new(search_options)
+    end
+
+    def builder
+      @builder ||= MLibrarySearchParser::SearchBuilder.new({"search_fields" => search_options.map { |x| [x, nil] }.to_h})
+    end
+
+    def search_handler
+      @search_handler ||= MLibrarySearchParser::SearchHandler.new
     end
   end
 
