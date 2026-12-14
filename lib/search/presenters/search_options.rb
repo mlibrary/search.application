@@ -54,10 +54,6 @@ module Search
         end
       end
 
-      def parser
-        @parser ||= MLibrarySearchParser::QueryParser.new(@datastore.search_options)
-      end
-
       def flat_list
         # filtered options
         @datastore.search_options.map do |id|

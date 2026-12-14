@@ -50,6 +50,19 @@ RSpec.describe Search::Presenters::SearchOptions do
       expect(subject.query_value).to eq("whatever or else")
     end
   end
+  context "errors" do
+    it "is empty when there aren't any errors" do
+      @uri = Addressable::URI.parse("/catalog?query=title%3A(test)+AND+author%3A(test)")
+      expect(subject.errors.empty?).to eq(true)
+      expect(subject.errors?).to eq(false)
+    end
+    it "has error string when there is an error" do
+      @uri = Addressable::URI.parse("/catalog?query=title%3A(test")
+      expect(subject.errors.empty?).to eq(false)
+      expect(subject.errors?).to eq(true)
+      expect(subject.errors.first).to include("Unpaired parentheses")
+    end
+  end
   context "search_only?" do
     it "is false when the path is not advanced search" do
       expect(subject.search_only?).to eq(false)
