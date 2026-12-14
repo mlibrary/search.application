@@ -88,9 +88,9 @@ class Search::Models::Record::Catalog::Bib
     end
   end
 
-  [:bookplate, :language, :oclc, :isbn, :gov_doc_number, :new_title_issn,
-    :previous_title_issn, :other_subjects, :report_number,
-    :issn].each do |uid|
+  [:bookplate, :language, :medium_of_performance, :oclc, :isbn,
+    :gov_doc_number, :new_title_issn, :previous_title_issn, :other_subjects,
+    :report_number, :issn].each do |uid|
     define_method(uid) { map_text_field(uid.to_s) }
   end
 end
