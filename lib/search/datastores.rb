@@ -29,7 +29,11 @@ module Search
 
     def checked_query_string(query_string)
       result = transform_query(query_string)
-      result.original_input
+      if result.errors?
+        result.clean_string
+      else
+        result.original_input
+      end
     end
 
     def to_s
