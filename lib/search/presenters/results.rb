@@ -29,13 +29,14 @@ module Search::Presenters
         else
           []
         end
-        new(future.value, specialists)
+        new(future.value, specialists: specialists)
       end
       attr_reader :specialists
 
-      def initialize(results, specialists = [])
+      def initialize(results, specialists: [], size: "brief")
         @results = results
         @specialists = specialists
+        @size = size
       end
 
       def datastore
@@ -66,7 +67,7 @@ module Search::Presenters
 
       def records
         @results.records.map do |record|
-          "Search::Presenters::Record::#{datastore.capitalize}::Brief".constantize.new(record)
+          "Search::Presenters::Record::#{datastore.capitalize}::#{@size.capitalize}".constantize.new(record)
         end
       end
 

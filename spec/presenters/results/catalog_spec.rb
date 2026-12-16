@@ -41,23 +41,23 @@ describe Search::Presenters::Results::Catalog do
             Factories::CatalogAPIRecord.new(fields: [:id, :title, :citation, :holdings]).to_h
           )
       end
-      subject = described_class.new(results_model(api_results), specialists)
+      subject = described_class.new(results_model(api_results), specialists: specialists)
       expect(subject.show_specialists?(2)).to eq(true)
       expect(subject.show_specialists?(1)).to eq(false)
       expect(subject.show_specialists?(3)).to eq(false)
     end
     it "is false when the current page is not 0" do
       api_results["offset"] = 1
-      subject = described_class.new(results_model(api_results), specialists)
+      subject = described_class.new(results_model(api_results), specialists: specialists)
       expect(subject.show_specialists?(2)).to eq(false)
     end
     it "is after the first record when there is only 1" do
-      subject = described_class.new(results_model(api_results), specialists)
+      subject = described_class.new(results_model(api_results), specialists: specialists)
       expect(subject.show_specialists?(0)).to eq(true)
       expect(subject.show_specialists?(1)).to eq(false)
     end
     it "is after the second record when there is only 2" do
-      subject = described_class.new(results_model(api_results), specialists)
+      subject = described_class.new(results_model(api_results), specialists: specialists)
       api_results["records"].push(
           Factories::CatalogAPIRecord.new(fields: [:id, :title, :citation, :holdings]).to_h
         )
@@ -67,7 +67,7 @@ describe Search::Presenters::Results::Catalog do
     end
 
     it "is false if there are no specialists" do
-      subject = described_class.new(results_model(api_results), [])
+      subject = described_class.new(results_model(api_results))
       expect(subject.show_specialists?(0)).to eq(false)
       expect(subject.show_specialists?(1)).to eq(false)
       expect(subject.show_specialists?(2)).to eq(false)
