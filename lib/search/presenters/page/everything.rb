@@ -30,7 +30,7 @@ class Search::Presenters::Page
     end
 
     def page_title
-      "whatever"
+      datastore.title
     end
 
     def styles
@@ -58,10 +58,6 @@ class Search::Presenters::Page
       datastore.slug
     end
 
-    def title
-      datastore.title
-    end
-
     def pagination
       Search::Models::Results::Pagination.new(total: 0, limit: 0, offset: 0)
     end
@@ -81,6 +77,17 @@ class Search::Presenters::Page
 
     def show_specialists?(index)
       @specialists.count > 0 && index == 3
+    end
+
+    private
+
+    def title_parts
+      result = []
+      if query_string != ""
+        result.push(query_string)
+      end
+      result.push(page_title)
+      result
     end
   end
 end
