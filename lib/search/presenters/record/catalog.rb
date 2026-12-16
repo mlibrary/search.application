@@ -324,6 +324,14 @@ module Search
             )
           end
 
+          def preview_main_author
+            field_for(
+              uid: "main_author",
+              partial: "link_to",
+              values: @record.bib.main_author
+            )
+          end
+
           def meta_tags
             @record.citation.meta_tags
           end
@@ -362,6 +370,15 @@ module Search
               holdings.physical.first.holding
             end
           end
+        end
+
+        class Preview < Full
+          METADATA_METHODS = [
+            # need to add availability
+            :format, # not included in api results output at the moment
+            :preview_main_author,
+            :published
+          ]
         end
       end
     end

@@ -13,7 +13,8 @@ module Search::Presenters
       SORT_OPTIONS = []
       def self.preview_for(query)
         results = "Search::Models::Results::#{datastore.capitalize}".constantize.for(Addressable::URI.parse("?query=#{query}&limit=3"))
-        new(results)
+        size = ["catalog"].include?(datastore) ? "preview" : "brief"
+        new(results, size: size)
       end
 
       def self.datastore
