@@ -1,5 +1,5 @@
 module Search::Presenters
-  class Results
+  module Results
     def self.preview_for(datastore:, query:)
       "Search::Presenters::Results::#{datastore.capitalize}".constantize.preview_for(query)
     end
