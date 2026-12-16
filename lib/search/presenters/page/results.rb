@@ -3,6 +3,7 @@ class Search::Presenters::Page
     EXTRA_ICONS =
       ["add", "delete", "mail", "close", "chat", "format_quote", "draft",
         "link", "collections_bookmark", "devices", "keyboard_arrow_right",
+        "verified",
         "location_on", "check_circle", "warning", "error", "list",
         "arrow_back_ios", "arrow_forward_ios"]
 
@@ -11,6 +12,8 @@ class Search::Presenters::Page
       results = Search::Presenters::Results.for(datastore: slug, uri: uri)
       new(datastore: datastore, uri: uri, patron: patron, results: results)
     end
+
+    attr_reader :uri
 
     def initialize(datastore:, uri:, patron:, results:)
       @description = datastore.description
@@ -25,12 +28,20 @@ class Search::Presenters::Page
       super.push("datastores/results/styles.css")
     end
 
+    def query_string
+      @query_string ||= @datastore.checked_query_string(@uri.query_values["query"] || "")
+    end
+
     def page_title
       @datastore.title
     end
 
     def scripts
       super.push("datastores/results/scripts.js")
+    end
+
+    def citation
+      Search::Presenters::Actions::Action::Citation.new(entries)
     end
 
     def ris_action_url
@@ -71,6 +82,14 @@ class Search::Presenters::Page
 
     def entries
       @results.records
+    end
+
+    def specialists
+      @results.specialists
+    end
+
+    def show_specialists?(index)
+      @results.show_specialists?(index)
     end
 
     def show_holdings?

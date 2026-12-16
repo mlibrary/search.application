@@ -1,53 +1,12 @@
-<%
-  fake_data = JSON.parse('{
-    "id": "1337",
-    "title": [
-      {
-        "original": {
-          "text": "Original Title"
-        },
-        "transliterated": {
-          "text": "Transliterated Title"
-        }
-      }
-    ],
-    "published": [
-      {
-        "transliterated": {
-          "text": "Original Data"
-        },
-        "original": {
-          "text": "Transliterated Data"
-        }
-      }
-    ],
-    "holdings": {
-      "alma_digital_items": [],
-      "electronic_items": [],
-      "physical": []
-    }
-  }')
-  results = []
-  # Add results to datastore
-  if datastore.slug == "articles"
-    datastore.define_singleton_method(:results) do
-      results = [
-        Search::Presenters::Record::Catalog::Brief.new(
-          Search::Models::Record::Catalog.new(fake_data)
-        )
-      ]
-    end
-  end
-%>
 <article class="container__rounded everything-results__datastore">
-    <%= erb :"datastores/results/partials/everything/datastore/_header", locals: { datastore: datastore } %>
-  <%= erb :"datastores/results/partials/everything/datastore/_description", locals: { datastore: datastore.slug } %>
-  <% if datastore.respond_to?(:results) && datastore.results.length > 0 %>
+    <%= erb :"datastores/results/partials/everything/datastore/_header", locals: { datastore: datastore, results: results } %>
+  <%= erb :"datastores/results/partials/everything/datastore/_description", locals: { datastore: datastore.slug} %>
+  <% if results.records.length > 0 %>
     <% if datastore.slug == "articles" %>
       <%= erb :"datastores/results/partials/results-list/_keyword-switch" %>
     <% end %>
     <ol class="list__no-style everything-results__datastore--results">
-      <% results.each do |result| %>
+      <% results.records.each do |result| %>
         <li class="everything-results__datastore--results-item">
           <h3 class="h5 results__list-item--title">
             <span class="results__list-item--title-truncate">
@@ -59,7 +18,7 @@
               </span>
             <% end %>
           </h3>
-          <%= erb :"/datastores/partials/_metadata", locals: { metadata: result.metadata } %>
+          <%= erb :"/datastores/partials/_metadata", locals: { metadata: result.metadata, record_id: result.id } %>
         </li>
       <% end %>
     </ol>

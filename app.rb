@@ -7,14 +7,27 @@ require_relative "lib/services"
 require_relative "lib/search"
 require_relative "lib/metrics"
 require_relative "lib/sinatra_helpers"
+require_relative "lib/structured_access_logging_middleware"
 require "debug" if S.app_env == "development"
 require "ruby-prof" if S.profile?
+
+if S.app_env != "test"
+  require "opentelemetry/sdk"
+  require "opentelemetry/instrumentation/all"
+  require "opentelemetry-exporter-otlp"
+  OpenTelemetry::SDK.configure do |c|
+    config = {"OpenTelemetry::Instrumentation::Faraday" => {enable_internal_instrumentation: true}}
+    c.use_all(config) # enables all instrumentation!
+  end
+end
 Metrics::Yabeda.configure!
 
 class Search::Application < Sinatra::Base
   configure do
     mime_type :ris, "application/x-research-info-systems"
   end
+
+  use StructuredAccessLoggingMiddleware if S.app_env != "test"
 
   set :root, S.project_root
   set :app_file, S.project_root + "/app.rb"
@@ -31,10 +44,10 @@ class Search::Application < Sinatra::Base
   before do
     subdirectory = request.path_info.split("/")[1]
 
-    pass if ["auth", "change-affiliation", "logout", "-"].include?(subdirectory)
+    pass if ["auth", "logout", "-"].include?(subdirectory)
     pass if subdirectory == "session_switcher" && S.dev_login?
     if expired_user_session?
-      patron = Search::Patron.not_logged_in
+      patron = Search::Patron.not_logged_in(ip: request.ip)
       patron.to_h.each { |k, v| session[k] = v }
       session[:expires_at] = (Time.now + 1.hour).to_i
     end
@@ -50,7 +63,7 @@ class Search::Application < Sinatra::Base
 
   if S.dev_login?
     get "/session_switcher" do
-      patron = Search::Patron.for(uniqname: params[:uniqname], session_affiliation: nil)
+      patron = Search::Patron.for(uniqname: params[:uniqname], ip: request.ip)
       patron.to_h.each { |k, v| session[k] = v }
       session[:expires_at] = (Time.now + 1.day).to_i
       redirect back
@@ -94,26 +107,35 @@ class Search::Application < Sinatra::Base
   end
 
   Search::Datastores.each do |datastore|
-    if datastore.slug == "catalog"
-      get "/#{datastore.slug}/record/:id" do
-        # profile = RubyProf::Profile.new
-        # profile.start
-        headers "metrics.datastore" => datastore.slug, "metrics.route" => "full_record"
-        @presenter = Search::Presenters.for_datastore_record(slug: datastore.slug, uri: full_uri, patron: @patron, record_id: params["id"])
-        S.logger.info(@presenter.actions)
-        @record = @presenter.record
-        erb :"datastores/record/layout", layout: :layout do
-          erb :"datastores/record/#{datastore.slug}"
+    if ["catalog", "onlinejournals", "articles", "databases", "guidesandmore"].include?(datastore.slug)
+      unless datastore.slug == "guidesandmore"
+        get "/#{datastore.slug}/record/:id" do
+          # profile = RubyProf::Profile.new
+          # profile.start
+          headers "metrics.datastore" => datastore.slug, "metrics.route" => "full_record"
+          @presenter = Search::Presenters.for_datastore_record(slug: datastore.slug, uri: full_uri, patron: @patron, record_id: params["id"])
+          @record = @presenter.record
+          erb :"datastores/record/layout", layout: :layout do
+            erb :"datastores/record/#{datastore.slug}"
+          end
+          # result = profile.stop
+          # printer = RubyProf::GraphHtmlPrinter.new(result)
+          # printer.print(f)
+          # File.open("profile.html", "w") do |f|
+          #   printer.print(f)
+          # end
+        rescue Faraday::ResourceNotFound => error
+          S.logger.error(error.message, error_response: error.response)
+          redirect not_found
         end
-        # result = profile.stop
-        # printer = RubyProf::GraphHtmlPrinter.new(result)
-        # printer.print(f)
-        # File.open("profile.html", "w") do |f|
-        #   printer.print(f)
-        # end
-      rescue Faraday::ResourceNotFound => error
-        S.logger.error(error.message, error_response: error.response)
-        redirect not_found
+
+        get "/#{datastore.slug}/record/:id/ris" do
+          attachment "#{params["id"]}.ris"
+          Search::Presenters::Record.for_datastore(datastore: datastore.slug, id: params["id"], size: "brief").ris
+        rescue => e
+          S.logger.error("RIS download fail", {message: e})
+          redirect "/#{datastore.slug}/record/#{params["id"]}"
+        end
       end
 
       get "/#{datastore.slug}/record/:id/brief" do
@@ -121,14 +143,16 @@ class Search::Application < Sinatra::Base
         Search::Presenters::Record.for_datastore(datastore: datastore.slug, id: params["id"], size: "brief").to_json
       end
 
-      get "/#{datastore.slug}/record/:id/ris" do
-        attachment "#{params["id"]}.ris"
-        Search::Presenters::Record.for_datastore(datastore: datastore.slug, id: params["id"], size: "brief").ris
-      rescue
-        redirect "/#{datastore.slug}/record/:id"
-      end
-      get "/catalog" do
+      get "/#{datastore.slug}" do
         if params.any?
+          if datastore.slug == "catalog" && Search::Libraries.none?(params["library"])
+            query_array = full_uri.query_values(Array).reject { |x| x[0] == "library" }
+            query_array.push(["library", session["campus"]])
+            query = Addressable::URI.form_encode(query_array)
+
+            redirect full_uri.merge({query: query})
+          end
+
           @presenter = Search::Presenters.for_datastore_results(slug: datastore.slug, uri: full_uri, patron: @patron)
           erb :"datastores/results/layout", layout: :layout do
             erb :"datastores/results/#{datastore.slug}"
@@ -159,7 +183,8 @@ class Search::Application < Sinatra::Base
         end
       end
     end
-    if datastore.slug == "onlinejournals" || datastore.slug == "databases"
+
+    if ["onlinejournals", "databases"].include?(datastore.slug)
       get "/#{datastore.slug}/browse" do
         headers "metrics.datastore" => datastore.slug, "metrics.route" => "browse"
         @presenter = Search::Presenters.for_datastore_browse(slug: datastore.slug, uri: full_uri, patron: @patron)
@@ -168,6 +193,7 @@ class Search::Application < Sinatra::Base
         end
       end
     end
+
     if datastore.slug == "everything"
       get "/#{datastore.slug}/list" do
         headers "metrics.datastore" => datastore.slug, "metrics.route" => "list"
@@ -182,7 +208,7 @@ class Search::Application < Sinatra::Base
   Search::Presenters.static_page_slugs.each do |slug|
     get "/#{slug}" do
       headers "metrics.route" => "static_page"
-      @presenter = Search::Presenters.for_static_page(slug: slug, uri: URI.parse(request.fullpath), patron: @patron)
+      @presenter = Search::Presenters.for_static_page(slug: slug, uri: full_uri, patron: @patron)
       erb :"pages/layout", layout: :layout do
         erb :"pages/#{slug}"
       end
@@ -232,38 +258,28 @@ class Search::Application < Sinatra::Base
 
   not_found do
     headers "metrics.route" => "not_found"
-    @presenter = Search::Presenters.for_404_page(uri: URI.parse(request.fullpath), patron: @patron)
+    @presenter = Search::Presenters.for_404_page(uri: full_uri, patron: @patron)
     status 404
-    erb :"errors/404"
-  end
-
-  post "/change-affiliation" do
-    session[:affiliation] = if session[:affiliation].nil?
-      "flint"
+    erb :"errors/layout", layout: :layout do
+      erb :"errors/404"
     end
-    redirect session.delete(:path_before_form) || "/"
   end
 
   post "/search" do
-    # TODO: Keep `library` query parameter on `catalog` datastore when making a search.
-    # Sending both parameters to current site erases the `library` parameter.
-    option = params[:search_option]
-    q_params = {}
-    library = request.referrer ? Addressable::URI.parse(request.referrer).query_hash["library"] : nil
     uri = Addressable::URI.parse("/#{params[:search_datastore]}")
-    if library
-      q_params["library"] = library
-    end
-    q_params["query"] = params[:search_text]
 
-    if option != "keyword"
-      # The query gets wrapped if the selected search option is not `keyword`
-      q_params["query"] = "#{option}:(#{q_params["query"]})"
-    elsif q_params["query"].empty?
-      # Redirect to landing page if query is empty and search option is `keyword`
-      redirect uri
-    end
-    uri.query_values = q_params
+    query = params[:search_text]
+    redirect uri if query.empty?
+
+    option = params[:search_option]
+    # The query gets wrapped if the selected search option is not `keyword`
+    # this is where we'd change how boolean operators work.
+    query = "#{option}:(#{query})" if option != "keyword"
+
+    result_params = Addressable::URI.parse("?#{params[:search_filters]}").query_values(Array)
+    result_params.prepend(["query", query])
+
+    uri.query_values = result_params
     redirect uri
   end
 

@@ -1,0 +1,63 @@
+class Search::Presenters::Page
+  class Everything < self
+    def self.for(uri:, patron:)
+      query = uri.query_values["query"]
+      result_promises = Search::Datastores.main.map do |datastore|
+        Concurrent::Promises.future do
+          Search::Presenters::Results.preview_for(datastore: datastore.slug, query: query)
+        end
+      end
+      specialist_future = Concurrent::Promises.future do
+        Search::Models::Specialists.for_catalog(uri)
+      end
+      results = {}
+      result_promises.each do |future|
+        result = future.value
+        results[result.datastore] = result
+      end
+      new(uri: uri, patron: patron, results: results, specialists: specialist_future.value)
+    end
+    DATASTORE = Search::Datastores.find("everything")
+    def datastore
+      DATASTORE
+    end
+
+    def page_title
+      "whatever"
+    end
+
+    # do we need this?
+    def query_string
+      @query_string ||= datastore.checked_query_string(@uri.query_values["query"] || "")
+    end
+
+    def current_datastore
+      "everything"
+    end
+
+    def description
+      datastore.description
+    end
+
+    def slug
+      datastore.slug
+    end
+
+    def title
+      datastore.title
+    end
+
+    def pagination
+      Search::Models::Results::Pagination.new(total: 0, limit: 0, offset: 0)
+    end
+
+    attr_reader :results, :specialists
+
+    def initialize(uri:, patron:, results:, specialists:)
+      @uri = uri
+      @results = results
+      @patron = patron
+      @specialists = specialists
+    end
+  end
+end

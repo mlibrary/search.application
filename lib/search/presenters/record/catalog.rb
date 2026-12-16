@@ -14,15 +14,7 @@ module Search
   module Presenters
     module Record
       module Catalog
-        class Base
-          [:id, :title, :icons, :metadata].each do |m|
-            define_method m do
-              raise NotImplementedError
-            end
-          end
-        end
-
-        class Full < Base
+        class Full < Search::Presenters::Record::Base
           METADATA_METHODS = [
             :format, # 00-catalog mirlyn_format
             :main_author,
@@ -51,6 +43,7 @@ module Search
             :language_note,
             :performers,
             :date_place_of_event,
+            :medium_of_performance,
             :preferred_citation,
             :location_of_originals,
             :funding_information,
@@ -98,21 +91,27 @@ module Search
             :extended_summary
           ]
 
-          def self.for(id)
-            record = Search::Models::Record::Catalog.for(id)
-            new(record)
+          LINK_TO_METHODS = [
+            {uid: :new_title, field: "New Title"},
+            {uid: :other_titles, field: "Other Titles"},
+            {uid: :preferred_title, field: "Preferred Title"},
+            {uid: :previous_title, field: "Previous Title"},
+            {uid: :related_title, field: "Related Title"}
+          ]
+
+          def self.datastore
+            "catalog"
           end
 
-          def initialize(record)
-            @record = record
+          # Onlinejournals and Databases can sometimes be recommended, which
+          # means they get a special badge in the view. Default should be no
+          # badge, thus recommended? false.
+          def recommended?
+            false
           end
 
-          def id
-            @record.bib.id
-          end
-
-          def url
-            "#{S.base_url}/catalog/record/#{id}"
+          def position
+            @record.position
           end
 
           def title
@@ -131,30 +130,8 @@ module Search
             end
           end
 
-          def respond_to_missing?(method, *args, **kwargs, &block)
-            self.class::METADATA_METHODS.any?(method)
-          end
-
-          def method_missing(method, *args, **kwargs, &block)
-            super unless respond_to_missing?(method)
-            S.logger.debug("#{method} not defined in Presenters::Record::Catalog::Full")
-            nil
-          end
-
-          def metadata
-            self.class::METADATA_METHODS.map { |field| public_send(field) }.compact
-          end
-
           def holdings
             Holdings.new(@record)
-          end
-
-          def ris
-            @record.citation.ris
-          end
-
-          def csl
-            @record.citation.csl
           end
 
           def shelf_browse
@@ -176,7 +153,7 @@ module Search
           end
 
           def format
-            Field.for(
+            field_for(
               uid: "format",
               field: "Formats",
               partial: "format",
@@ -190,7 +167,7 @@ module Search
           ].each do |f|
             define_method(f[:uid]) do
               if @record.bib.public_send(f[:uid]).present?
-                Field.for(
+                field_for(
                   uid: f[:uid],
                   field: f[:field],
                   partial: "browse",
@@ -207,7 +184,7 @@ module Search
           ].each do |f|
             define_method(f[:uid]) do
               if @record.bib.public_send(f[:uid]).present?
-                Field.for(
+                field_for(
                   uid: f[:uid],
                   field: f[:field],
                   partial: "browse",
@@ -226,7 +203,7 @@ module Search
           ].each do |f|
             define_method(f[:uid]) do
               if @record.bib.public_send(f[:uid]).present?
-                Field.for(
+                field_for(
                   uid: f[:uid],
                   field: f[:field],
                   partial: "link_to",
@@ -290,7 +267,7 @@ module Search
           ].each do |f|
             define_method(f[:uid]) do
               if @record.bib.public_send(f[:uid]).present?
-                Field.for(
+                field_for(
                   uid: f[:uid],
                   field: f[:field],
                   partial: "plain_text",
@@ -308,7 +285,7 @@ module Search
           ].each do |f|
             define_method(f[:uid]) do
               if @record.bib.public_send(f[:uid]).present?
-                Field.for(
+                field_for(
                   uid: f[:uid],
                   field: f[:field],
                   partial: "plain_text",
@@ -324,13 +301,14 @@ module Search
             {uid: :isbn, field: "ISBN"},
             {uid: :issn, field: "ISSN"},
             {uid: :language, field: "Language"},
+            {uid: :medium_of_performance, field: "Medium of Performance"},
             {uid: :new_title_issn, field: "New Title ISSN"},
             {uid: :previous_title_issn, field: "Previous Title ISSN"},
             {uid: :oclc, field: "OCLC Number"},
             {uid: :other_subjects, field: "Subjects (Other)"}
           ].each do |f|
             define_method(f[:uid]) do
-              Field.for(field: f[:field],
+              field_for(field: f[:field],
                 uid: f[:uid],
                 partial: "plain_text",
                 values: @record.bib.public_send(f[:uid]))
@@ -338,7 +316,7 @@ module Search
           end
 
           def academic_discipline
-            Field.for(
+            field_for(
               uid: "academic_discipline",
               field: "Academic Discipline",
               partial: "academic_discipline",
@@ -360,25 +338,15 @@ module Search
 
           def to_h
             {
-              title: {
-                original: @record.bib.title.original.text,
-                transliterated: @record.bib.title.transliterated&.text
-              },
+              title: @record.bib.title.to_h,
               metadata: metadata.map do |f|
-                {
-                  field: f.field,
-                  original: f.values&.first&.original&.text,
-                  transliterated: f.values&.first&.transliterated&.text
-                }
+                f.to_h
               end,
               url: url,
+              has_external_url: external_url?,
               citation: {
                 ris: ris,
                 csl: csl
-              },
-              holding: {
-                call_number: holding&.call_number,
-                location: holding&.physical_location&.text
               }
             }
           end
@@ -395,27 +363,9 @@ module Search
             end
           end
         end
-
-        class Field
-          def self.for(field:, partial:, values:, uid: nil)
-            new(uid: uid, field: field, partial: partial, values: values) if values.present?
-          end
-          attr_reader :uid, :field, :partial, :values
-          def initialize(field:, partial:, values:, uid: nil)
-            @field = field
-            @partial = partial
-            @values = values
-            @uid = uid
-          end
-
-          include Enumerable
-
-          def each(&block)
-            @values.each(&block)
-          end
-        end
       end
     end
   end
 end
+
 require_relative "catalog/email"

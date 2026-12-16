@@ -5,8 +5,11 @@ require "services"
 require "yaml"
 require "active_support"
 require "sidekiq"
+require "ipaddr"
 require "addressable"
 require "addressable_extension"
+require "concurrent"
+require "mlibrary_search_parser"
 
 module Search
 end
@@ -20,3 +23,5 @@ require "search/models"
 require "search/presenters"
 require "search/actions"
 require "search/routes"
+
+require "search/profile_photos"

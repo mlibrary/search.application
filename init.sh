@@ -13,11 +13,25 @@ fi
 echo "🚢 Build docker images"
 docker compose build
 
+echo "⬇️ Pull dependent service images"
+docker compose pull
+
 echo "📦 Installing Gems"
 docker compose run --rm app bundle
 
 echo "📦 Installing Node modules"
-docker compose run --rm web npm install
+docker compose run --rm js npm install
 
 echo "📦 Building js and css"
-docker compose run --rm web npm run build
+docker compose run --rm js npm run build
+
+echo "📦 Installing Gems"
+docker compose run --rm app bundle
+
+specialist_photos_count=`find public/images/specialists/. -maxdepth 1 -type f -name *.jpg | wc -l`
+if [ $specialist_photos_count != 0 ]; then
+  echo "🖼️ specialist photos already exist. Not rerunning"
+else
+  echo "🖼️ pulling specialist photos"
+  docker compose run --rm app rake update_profile_photos
+fi

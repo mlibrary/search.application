@@ -1,6 +1,6 @@
 class Search::Models::Record::Catalog::Holdings::Physical
   def initialize(data)
-    @physical_holdings = data.dig("holdings", "physical")
+    @physical_holdings = data.dig("holdings", "physical") || []
   end
 
   def list
@@ -46,6 +46,11 @@ class Search::Models::Record::Catalog::Holdings::Physical
       define_method(method) do
         @item.dig(method.to_s)
       end
+    end
+
+    def due_back_at
+      return if @item["due_back_at"].nil?
+      Time.parse(@item["due_back_at"])
     end
 
     def physical_location

@@ -13,6 +13,14 @@ class Search::Presenters::Page
     title_parts.push("Library Search").join(" - ")
   end
 
+  def filter_params
+    result = Addressable::URI.new
+    result.query_values = @uri&.query_values(Array)&.select do |kv|
+      kv[0] == "library" || kv[0].start_with?("filter")
+    end
+    result.query
+  end
+
   def current_datastore
     @datastore
   end
@@ -31,10 +39,6 @@ class Search::Presenters::Page
 
   def search_options
     Search::Presenters::SearchOptions.new(datastore_slug: current_datastore.to_s, uri: @uri)
-  end
-
-  def affiliations
-    Search::Presenters::Affiliations.new(current_affiliation: @patron.affiliation)
   end
 
   def meta_tags
@@ -67,3 +71,4 @@ require_relative "page/list"
 require_relative "page/record"
 require_relative "page/results"
 require_relative "page/browse"
+require_relative "page/everything"

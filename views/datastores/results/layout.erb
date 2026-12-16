@@ -45,7 +45,7 @@
         </div>
       <% end %>
       <% if datastore.slug != "everything" %>
-        <%= erb :"datastores/results/partials/everything/_datastore", locals: { datastore: datastore } %>
+        <%= erb :"datastores/results/partials/everything/_datastore", locals: { datastore: datastore, results: @presenter.results[datastore.slug] } %>
       <% end %>
     <% end %>
   </section>

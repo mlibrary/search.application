@@ -2,8 +2,7 @@ module Search
   module Presenters
   end
 end
-require "search/presenters/action"
-require "search/presenters/affiliations"
+require "search/presenters/actions"
 require "search/presenters/breadcrumbs"
 require "search/presenters/icons"
 require "search/presenters/record"
@@ -39,7 +38,11 @@ module Search::Presenters
     end
 
     def for_datastore_results(slug:, uri:, patron: nil)
-      Page::Results.for(slug: slug, uri: uri, patron: patron)
+      if slug.to_s == "everything"
+        Page::Everything.for(uri: uri, patron: patron)
+      else
+        Page::Results.for(slug: slug, uri: uri, patron: patron)
+      end
     end
 
     def for_datastore_browse(slug:, uri:, patron: nil)

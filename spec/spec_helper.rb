@@ -5,9 +5,11 @@ require "webmock/rspec"
 require "httpx/adapters/webmock"
 require "simplecov"
 require "faker"
+require "rspec/temp_dir"
 SimpleCov.start
 
 ENV["APP_ENV"] = "test"
+ENV["FLINT_IP_RANGES"] = "203.0.113.0/24" # This is a documenation ip block
 require_relative "factories"
 require_relative "../app"
 OmniAuth.config.test_mode = true
@@ -66,8 +68,12 @@ RSpec.configure do |config|
   end
 end
 
+def fixture_path
+  "./spec/fixtures"
+end
+
 def fixture(path)
-  File.read("./spec/fixtures/#{path}")
+  File.read(File.join(fixture_path, path))
 end
 
 class FakeTwilioClient
