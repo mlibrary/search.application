@@ -39,7 +39,7 @@
   <h2 class="visually-hidden"><%= @presenter.page_title %> Results</h2>
   <section class="container everything-results__container">
     <% @datastores.each_with_index do |datastore, index| %>
-      <% if index == 3 %>
+      <% if @presenter.show_specialists?(index) %>
         <div class="container__rounded everything-results__specialists">
           <%= erb :"datastores/results/partials/results-list/_specialists" %>
         </div>
