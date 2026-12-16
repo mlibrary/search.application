@@ -1,5 +1,12 @@
 class Search::Presenters::Page
   class Everything < self
+    EXTRA_ICONS =
+      ["add", "delete", "mail", "close", "chat", "format_quote", "draft",
+        "link", "collections_bookmark", "devices", "keyboard_arrow_right",
+        "verified",
+        "location_on", "check_circle", "warning", "error", "list",
+        "arrow_back_ios", "arrow_forward_ios"]
+
     def self.for(uri:, patron:)
       query = uri.query_values["query"]
       result_promises = Search::Datastores.main.map do |datastore|
@@ -24,6 +31,10 @@ class Search::Presenters::Page
 
     def page_title
       "whatever"
+    end
+
+    def styles
+      super.push("datastores/results/styles.css")
     end
 
     # do we need this?
@@ -58,6 +69,10 @@ class Search::Presenters::Page
       @results = results
       @patron = patron
       @specialists = specialists
+    end
+
+    def extra_icons
+      EXTRA_ICONS + ["arrow_forward"]
     end
   end
 end
