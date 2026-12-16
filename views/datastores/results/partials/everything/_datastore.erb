@@ -18,7 +18,7 @@
               </span>
             <% end %>
           </h3>
-          <%= erb :"/datastores/partials/_metadata", locals: { metadata: result.metadata, record_id: result.id } %>
+          <%= erb :"/datastores/partials/_metadata", locals: { metadata: result.metadata, record_id: "#{datastore.slug}-#{result.id}" } %>
         </li>
       <% end %>
     </ol>
