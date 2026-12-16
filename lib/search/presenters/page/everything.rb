@@ -78,5 +78,9 @@ class Search::Presenters::Page
     def extra_icons
       EXTRA_ICONS + ["arrow_forward"]
     end
+
+    def show_specialists?(index)
+      @specialists.count > 0 && index == 3
+    end
   end
 end
