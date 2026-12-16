@@ -52,6 +52,9 @@ $class: '.specialists';
   justify-content: space-between;
   padding: 1rem;
   text-align: left;
+  @media print {
+    padding: 1rem 0;
+  }
   & > * {
     flex: 0 0 auto;
     margin: 0;
@@ -67,11 +70,10 @@ $class: '.specialists';
 // *************** //
 
 #{$class}__list {
-  padding: 0 1rem;
   text-align: left;
-  @container (min-width: 45rem) {
+  @container (min-width: 52rem) {
+    align-items: start;
     display: grid;
-    gap: 0.5rem 1rem;
     grid-template-columns: repeat(3, 1fr);
   }
 }
@@ -84,12 +86,14 @@ $class: '.specialists';
 
 #{$class}__list > #{$class}__list--item {
   @include utilities.flex($align: start);
-  flex: 1 1 0;
-  padding: 1rem 0;
+  padding: 1rem;
   width: 100%;
+  @media print {
+    padding: 1rem 0;
+  }
   & + #{$class}__list--item {
     border-top: 1px solid var(--search-color-grey-400);
-    @container (min-width: 45rem) {
+    @container (min-width: 52rem) {
       border-top: none;
     }
   }

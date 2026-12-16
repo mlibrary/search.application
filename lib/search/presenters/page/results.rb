@@ -99,11 +99,16 @@ class Search::Presenters::Page
     private
 
     def title_parts
-      [@datastore.title]
+      result = []
+      if query_string != ""
+        result.push(query_string)
+      end
+      result.push(page_title)
+      result
     end
 
     def extra_icons
-      EXTRA_ICONS
+      EXTRA_ICONS + ["arrow_forward"]
     end
   end
 end

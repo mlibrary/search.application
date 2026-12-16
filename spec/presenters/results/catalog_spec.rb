@@ -1,6 +1,14 @@
 describe Search::Presenters::Results::Catalog do
   let(:api_results) { JSON.parse(fixture("results/catalog.json")) }
   let(:specialists) { Search::Models::Specialists.new(JSON.parse(fixture("results/specialists.json"))) }
+  context ".preview_for" do
+    it "requests only 3 items from the search api" do
+      stub = stub_request(:get, "#{S.search_api_url}/catalog/search?offset=0&query=music&limit=3&filters=library:aa&sort=relevance")
+        .to_return(status: 200, body: api_results.to_json, headers: {content_type: "application/json"})
+      described_class.preview_for("music")
+      expect(stub).to have_been_requested
+    end
+  end
   context "#filters" do
     it "has the filters in the expected order" do
       results_model = Search::Models::Results::Catalog.new(data: api_results, originating_uri: Addressable::URI.parse(S.base_url))

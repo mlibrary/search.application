@@ -1,5 +1,9 @@
 module Search::Presenters
   class Results
+    def self.preview_for(datastore:, query:)
+      "Search::Presenters::Results::#{datastore.capitalize}".constantize.preview_for(query)
+    end
+
     def self.for(datastore:, uri:)
       "Search::Presenters::Results::#{datastore.capitalize}".constantize.for(uri)
     end
@@ -32,8 +36,16 @@ class Search::Presenters::Results::Catalog
     {uid: "title_asc", name: "Title (A-Z)"},
     {uid: "title_desc", name: "Title (Z-A)"}
   ]
+  def self.preview_for(query)
+    results = "Search::Models::Results::#{datastore.capitalize}".constantize.for(Addressable::URI.parse("?query=#{query}&limit=3"))
+    new(results)
+  end
+
+  def self.datastore
+    to_s.split("::").last.to_s.downcase
+  end
+
   def self.for(uri)
-    datastore = to_s.split("::").last.to_s.downcase
     future = Concurrent::Promises.future do
       "Search::Models::Results::#{datastore.capitalize}".constantize.for(uri)
     end
@@ -50,6 +62,10 @@ class Search::Presenters::Results::Catalog
   def initialize(results, specialists = [])
     @results = results
     @specialists = specialists
+  end
+
+  def datastore
+    self.class.datastore
   end
 
   def all_filters
@@ -258,5 +274,11 @@ class Search::Presenters::Results::Guidesandmore < Search::Presenters::Results::
     @results.records.map do |record|
       Search::Presenters::Record::Guidesandmore::Brief.new(record)
     end
+  end
+end
+
+class Search::Presenters::Results::Everything
+  def self.for(uri)
+    new
   end
 end
