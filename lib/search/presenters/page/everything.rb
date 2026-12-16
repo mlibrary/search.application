@@ -10,15 +10,29 @@ class Search::Presenters::Page
       specialist_future = Concurrent::Promises.future do
         Search::Models::Specialists.for_catalog(uri)
       end
-      new(uri: uri, patron: patron, results: result_promises.map { |future| future.value }, specialists: specialist_future.value)
+      results = {}
+      result_promises.each do |future|
+        result = future.value
+        results[result.datastore] = result
+      end
+      new(uri: uri, patron: patron, results: results, specialists: specialist_future.value)
     end
     DATASTORE = Search::Datastores.find("everything")
     def datastore
       DATASTORE
     end
 
+    def page_title
+      "whatever"
+    end
+
+    # do we need this?
+    def query_string
+      @query_string ||= datastore.checked_query_string(@uri.query_values["query"] || "")
+    end
+
     def current_datastore
-      @datastore
+      "everything"
     end
 
     def description
@@ -31,6 +45,10 @@ class Search::Presenters::Page
 
     def title
       datastore.title
+    end
+
+    def pagination
+      Search::Models::Results::Pagination.new(total: 0, limit: 0, offset: 0)
     end
 
     attr_reader :results, :specialists

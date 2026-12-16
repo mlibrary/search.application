@@ -64,6 +64,10 @@ class Search::Presenters::Results::Catalog
     @specialists = specialists
   end
 
+  def datastore
+    self.class.datastore
+  end
+
   def all_filters
     @all_filters ||= @results.filters.map do |filter|
       filter.values.map do |v|
