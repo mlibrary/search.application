@@ -37,6 +37,10 @@ class Search::Presenters::Page
       super.push("datastores/results/styles.css")
     end
 
+    def scripts
+      super.push("datastores/results/scripts.js")
+    end
+
     # do we need this?
     def query_string
       @query_string ||= datastore.checked_query_string(@uri.query_values["query"] || "")
