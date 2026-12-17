@@ -42,6 +42,15 @@ class Search::Models::Record::Catalog::Bib
     end
   end
 
+  def availability
+    list = @data.dig("availability") || []
+    result = []
+    if list.any? { |x| x.match?(/^hathi_trust/) }
+      result.append(OpenStruct.new(text: "Available Online", icon: "devices", paired?: false))
+    end
+    result
+  end
+
   def main_author
     map_paired_field("main_author") do |ma|
       AuthorBrowseItem.new(data: ma, datastore: @datastore)

@@ -157,7 +157,7 @@ module Search
               uid: "format",
               field: "Formats",
               partial: "format",
-              values: @record.bib.format
+              values: @record.bib.format + @record.bib.availability
             )
           end
 
@@ -374,8 +374,7 @@ module Search
 
         class Preview < Full
           METADATA_METHODS = [
-            # need to add availability
-            :format, # not included in api results output at the moment
+            :format,
             :preview_main_author,
             :published
           ]
