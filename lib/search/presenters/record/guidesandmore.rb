@@ -35,12 +35,27 @@ module Search::Presenters::Record::Guidesandmore
       @record.url
     end
 
+    def format
+      field_for(
+        uid: "format",
+        field: "Formats",
+        partial: "format",
+        values: @record.bib.format
+      )
+    end
+
     def external_url?
       true
     end
 
     def holdings
       OpenStruct.new(list: [])
+    end
+
+    def icons
+      @record.bib.format.map do |f|
+        f.icon
+      end
     end
   end
 
@@ -63,6 +78,14 @@ module Search::Presenters::Record::Guidesandmore
     def to_json
       to_h.to_json
     end
+  end
+
+  class Preview < Full
+    METADATA_METHODS = [
+      :format,
+      :published,
+      :description
+    ]
   end
 
   class Email < Brief

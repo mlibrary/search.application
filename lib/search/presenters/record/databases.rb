@@ -39,6 +39,16 @@ module Search::Presenters::Record::Databases
         end
       end
     end
+
+    def format
+      field_for(
+        uid: "format",
+        field: "Formats",
+        partial: "format",
+        values: @record.bib.format
+      )
+    end
+
     def academic_discipline
       field_for(
         uid: "academic_discipline",
@@ -120,6 +130,13 @@ module Search::Presenters::Record::Databases
     def to_json
       to_h.to_json
     end
+  end
+
+  class Preview < Full
+    METADATA_METHODS = [
+      :format,
+      :brief_description
+    ]
   end
 
   class Holding

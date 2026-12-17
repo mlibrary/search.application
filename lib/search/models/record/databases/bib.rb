@@ -1,4 +1,5 @@
 class Search::Models::Record::Databases::Bib
+  FORMAT_ICONS = YAML.load_file(File.join(S.config_path, "format_icons.yaml"))
   # map_*_field methods come from this
   include Search::Models::Record::Metadata
 
@@ -13,6 +14,12 @@ class Search::Models::Record::Databases::Bib
 
   def title
     map_text_field("title").first
+  end
+
+  def format
+    [
+      OpenStruct.new(text: "Database", icon: FORMAT_ICONS["Database"], paired?: false)
+    ]
   end
 
   [:description, :brief_description, :special_message, :coverage, :access_type, :alt_title, :platform].each do |uid|
