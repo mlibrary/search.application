@@ -72,7 +72,7 @@ class Search::Presenters::Page
     end
 
     def extra_icons
-      EXTRA_ICONS + ["arrow_forward"]
+      (EXTRA_ICONS + ["arrow_forward"] + results.values.map { |x| x.icons }.flatten).uniq
     end
 
     def show_specialists?(index)

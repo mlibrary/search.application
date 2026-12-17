@@ -42,6 +42,12 @@ module Search
             Holdings.new(@record)
           end
         end
+
+        class Preview < Full
+          METADATA_METHODS = [
+            :format
+          ]
+        end
       end
     end
   end

@@ -13,8 +13,7 @@ module Search::Presenters
       SORT_OPTIONS = []
       def self.preview_for(query)
         results = "Search::Models::Results::#{datastore.capitalize}".constantize.for(Addressable::URI.parse("?query=#{query}&limit=3"))
-        size = ["catalog"].include?(datastore) ? "preview" : "brief"
-        new(results, size: size)
+        new(results, size: "preview")
       end
 
       def self.datastore
@@ -67,9 +66,13 @@ module Search::Presenters
       end
 
       def records
-        @results.records.map do |record|
+        @records ||= @results.records.map do |record|
           "Search::Presenters::Record::#{datastore.capitalize}::#{@size.capitalize}".constantize.new(record)
         end
+      end
+
+      def icons
+        records.map { |x| x.icons }.flatten.uniq
       end
 
       def records_count

@@ -27,6 +27,21 @@ module Search::Presenters::Record::Articles
       [OpenStruct.new(text: @record.bib.title.text, css_class: "title-primary")]
     end
 
+    def format
+      field_for(
+        uid: "format",
+        field: "Formats",
+        partial: "format",
+        values: @record.bib.format
+      )
+    end
+
+    def icons
+      @record.bib.format.map do |f|
+        f.icon
+      end
+    end
+
     def retraction
       if retracted?
         field_for(
@@ -168,6 +183,17 @@ module Search::Presenters::Record::Articles
     def holdings
       OpenStruct.new(any?: true, too_many?: false, list: [EmailHolding.new(@record)])
     end
+  end
+
+  class Preview < Full
+    METADATA_METHODS = [
+      # missing peer reviewed. Not sure how to do this
+      :format,
+      :author,
+      :publication_date,
+      :publisher,
+      :retraction
+    ]
   end
 
   class Holding
