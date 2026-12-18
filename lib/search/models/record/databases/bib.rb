@@ -15,6 +15,10 @@ class Search::Models::Record::Databases::Bib
     map_text_field("title").first
   end
 
+  def format
+    [FormatItem.new("Database")]
+  end
+
   [:description, :brief_description, :special_message, :coverage, :access_type, :alt_title, :platform].each do |uid|
     define_method(uid) do
       map_text_field(uid)

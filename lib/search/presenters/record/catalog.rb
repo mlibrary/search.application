@@ -157,7 +157,7 @@ module Search
               uid: "format",
               field: "Formats",
               partial: "format",
-              values: @record.bib.format
+              values: @record.bib.format + @record.bib.availability
             )
           end
 
@@ -324,6 +324,14 @@ module Search
             )
           end
 
+          def preview_main_author
+            field_for(
+              uid: "main_author",
+              partial: "link_to",
+              values: @record.bib.main_author
+            )
+          end
+
           def meta_tags
             @record.citation.meta_tags
           end
@@ -361,6 +369,18 @@ module Search
             if holdings.physical.count == 1
               holdings.physical.first.holding
             end
+          end
+        end
+
+        class Preview < Full
+          METADATA_METHODS = [
+            :format,
+            :preview_main_author,
+            :published
+          ]
+
+          def holdings
+            []
           end
         end
       end

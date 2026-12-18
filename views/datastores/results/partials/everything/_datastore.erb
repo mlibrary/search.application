@@ -19,6 +19,11 @@
             <% end %>
           </h3>
           <%= erb :"/datastores/partials/_metadata", locals: { metadata: result.metadata, record_id: "#{datastore.slug}-#{result.id}" } %>
+          <% if ["articles", "databases", "onlinejournals"].include?(datastore.slug)%>
+            <% result.holdings.each do |holding| %>
+              <p> <%= link_to(url: holding.url, body: holding.text) %></p>
+            <% end %>
+          <% end %>
         </li>
       <% end %>
     </ol>

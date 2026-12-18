@@ -111,7 +111,7 @@ module Search
           "#{S.base_url}/#{datastore}/record/#{id}"
         end
 
-        def field_for(field:, partial:, values:, uid: nil)
+        def field_for(partial:, values:, field: nil, uid: nil)
           Field.new(uid: uid, field: field, partial: partial, values: values) if values.present?
         end
       end
