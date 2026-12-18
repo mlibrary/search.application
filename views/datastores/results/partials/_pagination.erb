@@ -1,42 +1,23 @@
-<%
-  total_pages = (total_results / per_page.to_f).ceil
-
-  previous_url = ""
-  next_url = ""
-
-  uri = Addressable::URI.parse(request.fullpath)
-  params_hash = uri.query_hash
-  params_hash["page"] = [current_page - 1]
-  previous_url = "#{uri.path}?#{URI.encode_www_form(params_hash)}"
-  params_hash["page"] = [current_page + 1]
-  next_url = "#{uri.path}?#{URI.encode_www_form(params_hash)}"
-%>
 <div class="container__rounded--no-shadow hide__print pagination">
   <div class="pagination__link pagination__link--previous">
-    <% if current_page > 1 %>
-      <%= link_to(body: "Previous page", url: previous_url) %>
+    <% if pagination.has_previous_page? %>
+      <%= link_to(body: "Previous page", url: pagination.previous_url(full_uri)) %>
     <% end %>
   </div>
   <form class="pagination__form" method="get" action="/<%= @presenter.current_datastore %>">
-    <% params_hash.each do |key, value| %>
+    <% full_uri.query_values(Array).each do |key, value| %>
       <% unless key == "page" %>
-        <% if value.is_a?(Array) %>
-          <% value.each do |v| %>
-            <input type="hidden" name="<%= key %>" value="<%= v %>">
-          <% end %>
-        <% else %>
           <input type="hidden" name="<%= key %>" value="<%= value %>">
-        <% end %>
       <% end %>
     <% end %>
     <label for="pagination__form--input">Page</label>
-    <input id="pagination__form--input" aria-describedby="pagination__form--description" type="number" value="<%= current_page %>" min="1" max="<%= total_pages %>" name="page">
-    <span id="pagination__form--description">of <%= total_pages %></span>
+    <input id="pagination__form--input" aria-describedby="pagination__form--description" type="number" value="<%= pagination.current_page %>" min="1" max="<%= pagination.total_pages %>" name="page">
+    <span id="pagination__form--description">of <%= pagination.total_pages %></span>
     <button type="submit" class="pagination__form--submit hide__javascript">Apply</button>
   </form>
   <div class="pagination__link pagination__link--next">
-    <% if current_page < total_pages %>
-      <%= link_to(body: "Next page", url: next_url) %>
+    <% if pagination.has_next_page? %>
+      <%= link_to(body: "Next page", url: pagination.next_url(full_uri)) %>
     <% end %>
   </div>
 </div>
