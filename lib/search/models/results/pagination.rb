@@ -26,4 +26,12 @@ class Search::Models::Results::Pagination
   def current_page
     (offset / limit) + 1
   end
+
+  def total_pages
+    # if there's a remainder of results there is a ragged last page
+    ragged = total % limit != 0
+    # if the last page is ragged, we need to add a page
+    last_page = ragged ? 1 : 0
+    (total / limit) + last_page
+  end
 end

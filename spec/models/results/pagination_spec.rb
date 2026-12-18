@@ -97,5 +97,18 @@ RSpec.describe Search::Models::Results::Pagination do
         expect(subject.current_page).to eq(2)
       end
     end
+    context "#total_pages" do
+      it "handles 5 pages" do
+        expect(subject.total_pages).to eq(5)
+      end
+      it "handles 1 page" do
+        params[:total] = 9
+        expect(subject.total_pages).to eq(1)
+      end
+      it "ragged last page" do
+        params[:limit] = 6
+        expect(subject.total_pages).to eq(9)
+      end
+    end
   end
 end
