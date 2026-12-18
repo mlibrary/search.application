@@ -8,6 +8,9 @@
           </a>
         </li>
       <% end %>
+      <% if @presenter.pagination? %>
+        Record <%=@presenter.position %> of <%= @presenter.total %>
+      <% end %>
       <% if @presenter.next_url %>
         <li class="record-pagination__list-item record-pagination__list-item--next">
           <a href="<%= @presenter.next_url %>">

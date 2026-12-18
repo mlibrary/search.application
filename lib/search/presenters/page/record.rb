@@ -12,7 +12,7 @@ class Search::Presenters::Page
 
     extend Forwardable
 
-    def_delegators :@pagination, :next_url, :previous_url, :position
+    def_delegators :@pagination, :next_url, :previous_url, :position, :total, :pagination?
 
     def self.for(slug:, uri:, patron:, record_id:)
       datastore = Search::Datastores.find(slug)
@@ -82,31 +82,39 @@ class Search::Presenters::Page
         return Empty.new unless position >= 1
 
         record_id = uri.path.split("/").last
+        results = nil
         records = []
 
         # index in the list of solr records. It starts at 0.
         index = position - 1
         if index == 0
-          records = results_model_klass.for(uri, limit: 2, offset: 0).records
+          results = results_model_klass.for(uri, limit: 2, offset: 0)
+          records = results.records
           return Empty.new if records.count == 1 || records[0]&.bib&.id != record_id
           if records.count == 1
             records.append(nil)
           end
           records.prepend(nil)
         else
-          records = results_model_klass.for(uri, limit: 3, offset: index - 1).records
+          results = results_model_klass.for(uri, limit: 3, offset: index - 1)
+          records = results.records
           return Empty.new if records[1]&.bib&.id != record_id
         end
-        new(records: records, uri: uri)
+        new(records: records, uri: uri, total: results.pagination.total)
       end
 
-      attr_reader :position, :originating_uri
+      attr_reader :position, :originating_uri, :total
 
-      def initialize(records:, uri:)
+      def initialize(records:, uri:, total: 0)
         @records = records
         @uri = uri
+        @total = total
         @query_values = uri.query_values
         @position = @query_values["position"].to_i
+      end
+
+      def pagination?
+        true
       end
 
       def previous_url
@@ -150,6 +158,14 @@ class Search::Presenters::Page
         end
 
         def previous_url
+        end
+
+        def pagination?
+          false
+        end
+
+        def total
+          0
         end
 
         def next_url
