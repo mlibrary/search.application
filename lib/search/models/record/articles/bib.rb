@@ -1,5 +1,4 @@
 class Search::Models::Record::Articles::Bib
-  FORMAT_ICONS = YAML.load_file(File.join(S.config_path, "format_icons.yaml"))
   # map_*_field methods come from this
   include Search::Models::Record::Metadata
 
@@ -20,7 +19,7 @@ class Search::Models::Record::Articles::Bib
 
   def format
     map_field("format") do |f|
-      OpenStruct.new(text: f, icon: FORMAT_ICONS[f], paired?: false)
+      FormatItem.new(f)
     end
   end
 

@@ -9,6 +9,7 @@
 "Audio CD": "volume_up"
 "Audio LP": "volume_up"
 "Audio": "volume_up"
+"Available Online": "devices" # this is really availability; but it's effectively a format
 "Biography": "book"
 "Blogs and Blog Posts": "web"
 "Book Chapter": "article"

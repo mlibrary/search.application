@@ -1,5 +1,4 @@
 class Search::Models::Record::Guidesandmore < Search::Models::Record::Base
-  FORMAT_ICONS = YAML.load_file(File.join(S.config_path, "format_icons.yaml"))
   def url
     @data["url"]
   end
@@ -24,7 +23,7 @@ class Search::Models::Record::Guidesandmore < Search::Models::Record::Base
 
     def format
       map_field("type") do |f|
-        OpenStruct.new(text: f["text"], icon: FORMAT_ICONS["Web Resource"], paired?: false)
+        FormatItem.new(f["text"], icon_key: "Web Resource")
       end
     end
 

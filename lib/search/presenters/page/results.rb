@@ -108,7 +108,7 @@ class Search::Presenters::Page
     end
 
     def extra_icons
-      EXTRA_ICONS + ["arrow_forward"]
+      (EXTRA_ICONS + ["arrow_forward"] + entries.map { |x| x.icons }.flatten).uniq
     end
   end
 end

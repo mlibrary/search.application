@@ -137,6 +137,7 @@ module Search::Presenters::Record::Articles
 
   class Brief < Full
     METADATA_METHODS = [
+      :format,
       :retraction,
       :abstract,
       :author,
