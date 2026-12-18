@@ -67,6 +67,7 @@ module Factories::CatalogRecord
       previous_title_issn: "plain_text_items",
       oclc: "plain_text_items",
       other_subjects: "plain_text_items",
+      availability: "plain_text_items",
 
       new_title: "paired_linked_items",
       related_title: "paired_linked_items",

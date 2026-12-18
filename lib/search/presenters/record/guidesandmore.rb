@@ -86,6 +86,10 @@ module Search::Presenters::Record::Guidesandmore
       :published,
       :description
     ]
+
+    def holdings
+      []
+    end
   end
 
   class Email < Brief
