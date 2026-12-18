@@ -45,8 +45,15 @@ module Search
 
         class Preview < Full
           METADATA_METHODS = [
-            :format
+            :format,
+            :preview_main_author
           ]
+          def holdings
+            Holdings.new(@record).list[0].rows[0, 1].map do |row|
+              link_item = row[0]
+              OpenStruct.new(text: link_item.text, url: link_item.url)
+            end
+          end
         end
       end
     end

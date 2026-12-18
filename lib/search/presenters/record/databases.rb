@@ -137,6 +137,12 @@ module Search::Presenters::Record::Databases
       :format,
       :brief_description
     ]
+    def holdings
+      Holding.new(@record).rows.map do |row|
+        link_item = row[0]
+        OpenStruct.new(text: link_item.text, url: link_item.url)
+      end
+    end
   end
 
   class Holding

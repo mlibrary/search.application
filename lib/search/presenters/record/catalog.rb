@@ -378,6 +378,10 @@ module Search
             :preview_main_author,
             :published
           ]
+
+          def holdings
+            []
+          end
         end
       end
     end
