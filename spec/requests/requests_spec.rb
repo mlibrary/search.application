@@ -359,4 +359,14 @@ RSpec.describe "requests" do
       expect(last_response.status).to eq(302)
     end
   end
+
+  context "/everything" do
+    context "/list" do
+      it "loads the page" do
+        get "/everything/list"
+        expect(last_response.body).to include("My Temporary List")
+        expect(last_response.status).to eq(200)
+      end
+    end
+  end
 end
