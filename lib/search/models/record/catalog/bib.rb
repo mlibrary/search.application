@@ -7,6 +7,9 @@ class Search::Models::Record::Catalog::Bib
     @datastore = self.class.name.split("::")[-2].downcase
   end
 
+  # Id in solr. Could be Alma mms_id or the hathitrust id with a 11 prefix
+  #
+  # @return [String]
   def id
     @data["id"]
   end
@@ -50,13 +53,28 @@ class Search::Models::Record::Catalog::Bib
     result
   end
 
+  # @return [Array<AuthorBrowseItem>]
   def main_author
     map_paired_field("main_author") do |ma|
       AuthorBrowseItem.new(data: ma, datastore: @datastore)
     end
   end
 
-  [:new_title, :other_titles, :previous_title, :preferred_title, :releated_title].each do |uid|
+  # @!method new_title()
+  # @return [Array<SearchLinkToItem>]
+
+  # @!method other_titles()
+  # @return [Array<SearchLinkToItem>]
+
+  # @!method previous_title()
+  # @return [Array<SearchLinkToItem>]
+
+  # @!method preferred_title()
+  # @return [Array<SearchLinkToItem>]
+
+  # @!method related_title()
+  # @return [Array<SearchLinkToItem>]
+  [:new_title, :other_titles, :previous_title, :preferred_title, :related_title].each do |uid|
     define_method(uid) do
       map_paired_field(uid.to_s) do |item|
         SearchLinkToItem.new(data: item, datastore: @datastore)
@@ -64,18 +82,14 @@ class Search::Models::Record::Catalog::Bib
     end
   end
 
-  def related_title
-    map_paired_field("related_title") do |item|
-      SearchLinkToItem.new(data: item, datastore: @datastore)
-    end
-  end
-
+  # @return [Array<AuthorBrowseItem>]
   def contributors
     map_paired_field("contributors") do |item|
       AuthorBrowseItem.new(data: item, datastore: @datastore)
     end
   end
 
+  # @return [Array<CallNumberBrowseItem>]
   def call_number
     map_field("call_number") do |item|
       CallNumberBrowseItem.new(item)

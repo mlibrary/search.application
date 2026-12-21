@@ -15,18 +15,35 @@ module Search
       @datastore["search_options"]
     end
 
+    # Show the flint message when the campus is flint and the page is 0
+    #
+    # @param campus [String] The user's campus. Will be either flint or aa
+    # @param page_param [String | Int | nil] The page the user is on. String of an integer is fine.
+    # @return [String | nil ]
     def flint_message(campus:, page_param:)
       fetch_string("flint_message") if campus == "flint" && (page_param.to_i <= 1)
     end
 
+    # If the datastore slug matches this datastore return "page" otherwise "false"
+    #
+    # @param presenter_slug [String] datastore string
+    # @return [String]
     def aria_current_attribute(presenter_slug)
       (slug == presenter_slug) ? "page" : "false"
     end
 
+    # @param query_string [String] value in the "query" param of the url params
+    # @return [MLibrarySearchParser::Search]
     def transform_query(query_string)
       builder.build(query_string)
     end
 
+    # Checks if the query string has any errors. If it does it returns a valid
+    # version of the query string to search. If it is error free it returns
+    # the original query string.
+    #
+    # @param query_string [String] value in the "query" param of the url params
+    # @return [String] valid query string
     def checked_query_string(query_string)
       result = transform_query(query_string)
       if result.errors?
@@ -83,10 +100,13 @@ module Search
         end
       end
 
+      # @param slug [String]
+      # @return [ Datastore | nil] returns a matching Datastore object
       def find(slug)
         all.find { |x| x.slug == slug }
       end
 
+      # @return [ Datastore ] returns the "everything" Datastore object
       def default
         find("everything")
       end

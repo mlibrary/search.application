@@ -5,6 +5,7 @@
 .cache
 .bundle
 .DS_Store
+.yardoc
 coverage/
 
 .ruby-lsp
