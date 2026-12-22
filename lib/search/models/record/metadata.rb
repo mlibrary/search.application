@@ -138,6 +138,20 @@ module Search::Models::Record::Metadata
     end
   end
 
+  class FormatItem < Item
+    FORMAT_ICONS = YAML.load_file(File.join(S.config_path, "format_icons.yaml"))
+
+    attr_reader :text
+    def initialize(text, icon_key: nil)
+      @text = text
+      @icon_key = icon_key || text
+    end
+
+    def icon
+      FORMAT_ICONS[@icon_key]
+    end
+  end
+
   class PlainLinkToItem < Item
     attr_reader :text, :url
     def initialize(text:, url:)

@@ -2,7 +2,7 @@ require "yaml"
 module Search
   module ViewHelpers
     def link_to(body:, url:, classes: [], open_in_new: false, utm_source: "library-search", rest: nil)
-      uri = Addressable::URI.parse(url.sub(/\/$/, ""))
+      uri = Addressable::URI.parse(url.to_s.sub(/\/$/, ""))
 
       if ["http", "https"].include?(uri.scheme) && !uri.host.nil? && uri.host != Addressable::URI.parse(S.base_url).host
         params = URI.decode_www_form(uri.query || "") + {utm_source: utm_source}.to_a

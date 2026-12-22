@@ -114,7 +114,7 @@ describe Search::Presenters::Record::Catalog::Full do
 
   context "#format" do
     before(:each) do
-      @record = create(:catalog_record, {bib_fields: [:format]})
+      @record = create(:catalog_record, {bib_fields: [:format, :availability]})
     end
     it "returns the appropriate uid" do
       expect(subject.format.uid).to eq("format")

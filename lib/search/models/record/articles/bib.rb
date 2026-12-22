@@ -17,6 +17,12 @@ class Search::Models::Record::Articles::Bib
     map_text_field("title").first
   end
 
+  def format
+    map_field("format") do |f|
+      FormatItem.new(f)
+    end
+  end
+
   def author
     map_field("author") do |item|
       SearchLinkToItem.new(data: item, datastore: @datastore)

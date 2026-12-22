@@ -28,16 +28,16 @@ class Search::Presenters::Page
       super.push("datastores/results/styles.css")
     end
 
+    def scripts
+      super.push("datastores/results/scripts.js")
+    end
+
     def query_string
       @query_string ||= @datastore.checked_query_string(@uri.query_values["query"] || "")
     end
 
     def page_title
       @datastore.title
-    end
-
-    def scripts
-      super.push("datastores/results/scripts.js")
     end
 
     def citation
@@ -108,7 +108,7 @@ class Search::Presenters::Page
     end
 
     def extra_icons
-      EXTRA_ICONS + ["arrow_forward"]
+      (EXTRA_ICONS + ["arrow_forward"] + entries.map { |x| x.icons }.flatten).uniq
     end
   end
 end

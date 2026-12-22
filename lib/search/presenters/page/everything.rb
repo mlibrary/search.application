@@ -3,8 +3,7 @@ class Search::Presenters::Page
     EXTRA_ICONS =
       ["add", "delete", "mail", "close", "chat", "format_quote", "draft",
         "link", "collections_bookmark", "devices", "keyboard_arrow_right",
-        "verified",
-        "location_on", "check_circle", "warning", "error", "list",
+        "verified", "location_on", "check_circle", "warning", "error", "list",
         "arrow_back_ios", "arrow_forward_ios"]
 
     def self.for(uri:, patron:)
@@ -72,7 +71,7 @@ class Search::Presenters::Page
     end
 
     def extra_icons
-      EXTRA_ICONS + ["arrow_forward"]
+      (EXTRA_ICONS + ["arrow_forward"] + results.values.map { |x| x.icons }.flatten).uniq
     end
 
     def show_specialists?(index)
